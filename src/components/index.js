@@ -14,3 +14,6 @@ export * from "./layout";
 
 // Section Components
 export * from "./sections";
+
+// Hypothesis Components
+export * from "./hypothesis";

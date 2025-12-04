@@ -91,10 +91,10 @@ export function SummaryTable({
                   <td className="text-center py-3 px-4 font-medium">
                     {row.avg}
                   </td>
-                  <td className="text-center py-3 px-4 text-emerald-600 dark:text-emerald-400">
+                  <td className="text-center py-3 px-4 text-emerald-600">
                     {row.min}
                   </td>
-                  <td className="text-center py-3 px-4 text-red-600 dark:text-red-400">
+                  <td className="text-center py-3 px-4 text-red-600">
                     {row.max}
                   </td>
                 </tr>

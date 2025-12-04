@@ -2,117 +2,687 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================
+   DIGITAL OBESITY - ANA STİL DOSYASI
+   Tüm renkler ve tasarım tokenleri burada
+   ========================================== */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 220 14.3% 95.9%;
-    --secondary-foreground: 220.9 39.3% 11%;
-    --muted: 220 14.3% 95.9%;
-    --muted-foreground: 220 8.9% 46.1%;
-    --accent: 220 14.3% 95.9%;
-    --accent-foreground: 220.9 39.3% 11%;
+    /* ========== FLUID TYPOGRAPHY ========== */
+    /* clamp(min, preferred, max) - ekran boyutuna göre orantılı */
+    --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+    --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+    --text-base: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+    --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
+    --text-xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+    --text-2xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+    --text-3xl: clamp(1.875rem, 1.5rem + 1.875vw, 2.5rem);
+    --text-4xl: clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem);
+    --text-5xl: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+    --text-hero: clamp(2.85rem, 1.6rem + 4.8vw, 5.8rem);
+
+    /* ========== ANA RENKLER ========== */
+    /* Forest Green (Ana Yeşil) */
+    --forest-50: #f0f9f4;
+    --forest-100: #daf1e4;
+    --forest-200: #b8e2cc;
+    --forest-300: #88ccab;
+    --forest-400: #56af85;
+    --forest-500: #3a7a62;
+    --forest-600: #2d5f4d;
+    --forest-700: #234d3e;
+    --forest-800: #1a3a2f;
+    --forest-900: #0f2a1f;
+    --forest-950: #0a1f17;
+
+    /* Cream (Krem) */
+    --cream-50: #fdfcf9;
+    --cream-100: #f9f6f0;
+    --cream-200: #f5f0e6;
+    --cream-300: #e8dcc4;
+    --cream-400: #d4c4a8;
+    --cream-500: #b8a88c;
+
+    /* Accent Colors */
+    --accent-gold: #c9a227;
+    --accent-teal: #2dd4bf;
+    --accent-coral: #fb7185;
+
+    /* ========== SHADCN UYUMU ========== */
+    --background: 150 30% 8%;
+    --foreground: 40 30% 88%;
+    --card: 150 28% 12%;
+    --card-foreground: 40 30% 88%;
+    --popover: 150 28% 12%;
+    --popover-foreground: 40 30% 88%;
+    --primary: 155 35% 30%;
+    --primary-foreground: 40 30% 90%;
+    --secondary: 150 20% 18%;
+    --secondary-foreground: 40 30% 88%;
+    --muted: 150 20% 15%;
+    --muted-foreground: 40 20% 60%;
+    --accent: 45 80% 45%;
+    --accent-foreground: 150 30% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 262.1 83.3% 57.8%;
+    --border: 150 20% 20%;
+    --input: 150 20% 20%;
+    --ring: 155 35% 40%;
     --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 20% 98%;
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 263.4 70% 50.4%;
-  }
-
+  /* Global Reset */
   * {
     border-color: hsl(var(--border));
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    font-family: "Athiti", sans-serif;
+    background: linear-gradient(135deg, #1a3a2f 0%, #0f2a1f 50%, #0a1f17 100%);
+    background-attachment: fixed;
+    color: var(--cream-300);
+    min-height: 100vh;
     font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Font Classes */
+  .font-logo {
+    font-family: "Sansita", sans-serif;
+  }
+
+  .font-heading {
+    font-family: "Lexend Zetta", sans-serif;
+  }
+
+  .font-body {
+    font-family: "Athiti", sans-serif;
+  }
+
+  /* Headings */
+  h1,
+  h2,
+  h3 {
+    font-family: "Lexend Zetta", sans-serif;
+    color: var(--cream-300);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-family: "Athiti", sans-serif;
+    font-weight: 600;
+    color: var(--cream-300);
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+@layer components {
+  /* ==========================================
+     NAVBAR
+     ========================================== */
+  .navbar {
+    @apply fixed top-0 left-0 right-0 z-50;
+    @apply transition-all duration-300;
+  }
+
+  .navbar-transparent {
+    background: transparent;
+  }
+
+  .navbar-scrolled {
+    background: rgba(10, 31, 23, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  .nav-link {
+    @apply relative px-4 py-2 text-sm font-medium;
+    @apply transition-all duration-300;
+    color: var(--cream-400);
+  }
+
+  .nav-link:hover {
+    color: var(--cream-300);
+  }
+
+  .nav-link::after {
+    content: "";
+    @apply absolute bottom-0 left-1/2 w-0 h-0.5;
+    @apply transition-all duration-300;
+    transform: translateX(-50%);
+    background: var(--cream-300);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    @apply w-full;
+  }
+
+  /* ==========================================
+     HERO SECTION
+     ========================================== */
+  .hero-section {
+    @apply relative min-h-screen flex items-center;
+    @apply overflow-hidden;
+  }
+
+  .hero-spotlight {
+    @apply absolute inset-0 pointer-events-none;
+    background: radial-gradient(
+      ellipse 80% 60% at 70% 50%,
+      rgba(232, 220, 196, 0.06) 0%,
+      transparent 60%
+    );
+  }
+
+  .hero-title {
+    font-family: "Lexend Zetta", sans-serif;
+    font-weight: 800;
+    color: var(--cream-200);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-size: var(--text-hero);
+  }
+
+  .hero-subtitle {
+    font-family: "Athiti", sans-serif;
+    color: var(--cream-400);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-size: var(--text-base);
+  }
+
+  /* ==========================================
+     BUTTONS
+     ========================================== */
+  .btn-primary {
+    @apply px-6 py-3 rounded-full font-medium;
+    @apply transition-all duration-300;
+    background: linear-gradient(
+      135deg,
+      var(--forest-600) 0%,
+      var(--forest-700) 100%
+    );
+    color: var(--cream-300);
+    border: 1px solid rgba(232, 220, 196, 0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border-color: rgba(232, 220, 196, 0.4);
+  }
+
+  .btn-outline {
+    @apply px-6 py-3 rounded-full font-medium;
+    @apply transition-all duration-300;
+    background: transparent;
+    color: var(--cream-300);
+    border: 1px solid rgba(232, 220, 196, 0.3);
+  }
+
+  .btn-outline:hover {
+    background: rgba(232, 220, 196, 0.1);
+    border-color: rgba(232, 220, 196, 0.5);
+  }
+
+  /* ==========================================
+     CARDS
+     ========================================== */
+  .card-forest {
+    @apply rounded-2xl p-6;
+    @apply transition-all duration-300;
+    background: linear-gradient(
+      135deg,
+      rgba(26, 58, 47, 0.6) 0%,
+      rgba(15, 42, 31, 0.8) 100%
+    );
+    border: 1px solid rgba(232, 220, 196, 0.1);
+    backdrop-filter: blur(10px);
+  }
+
+  .card-forest:hover {
+    border-color: rgba(232, 220, 196, 0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  /* ==========================================
+     GLASSMORPHISM
+     ========================================== */
+  .glass {
+    background: rgba(26, 58, 47, 0.4);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  .glass-light {
+    background: rgba(232, 220, 196, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  /* ==========================================
+     PAGE INDICATOR (Dots)
+     ========================================== */
+  .page-indicator {
+    @apply flex items-center gap-2;
+  }
+
+  .page-dot {
+    @apply w-2.5 h-2.5 rounded-full;
+    @apply transition-all duration-300;
+    background: rgba(232, 220, 196, 0.3);
+  }
+
+  .page-dot.active {
+    @apply w-3 h-3;
+    background: var(--cream-300);
+  }
+
+  /* ==========================================
+     SECTION STYLES
+     ========================================== */
+  .section {
+    @apply py-20 md:py-32 px-4 md:px-8;
+  }
+
+  .section-title {
+    font-family: "Lexend Zetta", sans-serif;
+    @apply text-3xl md:text-4xl lg:text-5xl font-bold mb-6;
+    color: var(--cream-300);
+  }
+
+  .section-subtitle {
+    font-family: "Athiti", sans-serif;
+    @apply text-lg md:text-xl mb-12;
+    color: var(--cream-500);
+  }
+
+  /* ==========================================
+     HERO DESCRIPTION
+     ========================================== */
+  .hero-description {
+    font-size: var(--text-lg);
+    color: var(--cream-500);
+    line-height: 1.7;
+    max-width: 32rem;
+  }
+
+  /* ==========================================
+     FLUID TEXT UTILITIES
+     ========================================== */
+  .fluid-xs {
+    font-size: var(--text-xs);
+  }
+  .fluid-sm {
+    font-size: var(--text-sm);
+  }
+  .fluid-base {
+    font-size: var(--text-base);
+  }
+  .fluid-lg {
+    font-size: var(--text-lg);
+  }
+  .fluid-xl {
+    font-size: var(--text-xl);
+  }
+  .fluid-2xl {
+    font-size: var(--text-2xl);
+  }
+  .fluid-3xl {
+    font-size: var(--text-3xl);
+  }
+  .fluid-4xl {
+    font-size: var(--text-4xl);
+  }
+  .fluid-5xl {
+    font-size: var(--text-5xl);
+  }
+
+  /* ==========================================
+     STAT NUMBERS
+     ========================================== */
+  .stat-number {
+    font-size: var(--text-3xl);
+    font-family: "Lexend Zetta", sans-serif;
+    font-weight: 700;
+    color: var(--cream-200);
+  }
+
+  .stat-label {
+    font-size: var(--text-sm);
+    color: var(--cream-500);
+  }
+
+  /* ==========================================
+     HYPOTHESIS PAGE STYLES
+     ========================================== */
+  .hypothesis-hero {
+    @apply relative min-h-screen flex flex-col;
+    @apply overflow-hidden;
+  }
+
+  .hypothesis-subtitle {
+    font-family: "Athiti", sans-serif;
+    font-size: var(--text-base);
+    color: var(--cream-400);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .hypothesis-title {
+    font-family: "Lexend Zetta", sans-serif;
+    font-size: var(--text-hero);
+    font-weight: 800;
+    color: var(--cream-200);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Carousel */
+  .carousel-container {
+    @apply flex-1 overflow-hidden;
+    max-width: calc(100vw - 120px);
+  }
+
+  @media (min-width: 640px) {
+    .carousel-container {
+      max-width: calc(100vw - 160px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .carousel-container {
+      max-width: 900px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .carousel-container {
+      max-width: 1100px;
+    }
+  }
+
+  .carousel-track {
+    @apply flex gap-4 sm:gap-6;
+    @apply transition-transform duration-300 ease-out;
+  }
+
+  .carousel-animating {
+    @apply opacity-90;
+  }
+
+  .carousel-arrow {
+    @apply flex-shrink-0;
+    @apply w-10 h-10 sm:w-12 sm:h-12;
+    @apply flex items-center justify-center;
+    @apply text-cream-light;
+    @apply transition-all duration-300;
+    @apply hover:text-cream hover:scale-110;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .carousel-arrow-left {
+    @apply mr-2 sm:mr-4;
+  }
+
+  .carousel-arrow-right {
+    @apply ml-2 sm:ml-4;
+  }
+
+  /* Hypothesis Card */
+  .hypothesis-card {
+    @apply flex-shrink-0 flex flex-col;
+    @apply rounded-2xl overflow-hidden;
+    @apply transition-all duration-300;
+    @apply hover:scale-[1.02] hover:shadow-2xl;
+    width: 100%;
+    background: rgba(45, 95, 77, 0.3);
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  @media (min-width: 640px) {
+    .hypothesis-card {
+      width: calc(50% - 0.75rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hypothesis-card {
+      width: calc(33.333% - 1rem);
+    }
+  }
+
+  .hypothesis-card-image {
+    @apply relative w-full overflow-hidden;
+    aspect-ratio: 4 / 3;
+    background: rgba(45, 95, 77, 0.5);
+  }
+
+  .hypothesis-card-image img {
+    @apply w-full h-full object-cover;
+    @apply transition-transform duration-500;
+  }
+
+  .hypothesis-card:hover .hypothesis-card-image img {
+    @apply scale-105;
+  }
+
+  .hypothesis-card-placeholder {
+    @apply absolute inset-0;
+    @apply flex items-center justify-center;
+    background: rgba(45, 95, 77, 0.6);
+  }
+
+  .hypothesis-card-label {
+    @apply flex items-center gap-2 px-4 py-3;
+    background: rgba(26, 58, 47, 0.8);
+  }
+
+  .hypothesis-card-id {
+    font-family: "Lexend Zetta", sans-serif;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--cream-200);
+  }
+
+  .hypothesis-card-short {
+    font-family: "Athiti", sans-serif;
+    font-size: var(--text-sm);
+    color: var(--cream-400);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Hypothesis Detail Card */
+  .hypothesis-detail-card {
+    @apply rounded-2xl p-5 sm:p-6;
+    @apply transition-all duration-300;
+    background: linear-gradient(
+      135deg,
+      rgba(26, 58, 47, 0.6) 0%,
+      rgba(15, 42, 31, 0.8) 100%
+    );
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  .hypothesis-detail-card:hover {
+    border-color: rgba(232, 220, 196, 0.2);
+    transform: translateY(-4px);
+  }
+
+  .hypothesis-detail-id {
+    font-family: "Lexend Zetta", sans-serif;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--cream-200);
+  }
+
+  .hypothesis-detail-type {
+    font-size: var(--text-xs);
+    color: var(--cream-400);
+    background: rgba(232, 220, 196, 0.1);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+  }
+
+  .hypothesis-detail-title {
+    font-family: "Lexend Zetta", sans-serif;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--cream-200);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .hypothesis-detail-desc {
+    font-family: "Athiti", sans-serif;
+    font-size: var(--text-sm);
+    color: var(--cream-500);
+    line-height: 1.6;
+  }
+
+  /* Hypothesis CTA */
+  .hypothesis-cta {
+    @apply rounded-3xl p-8 md:p-12 text-center;
+    background: rgba(26, 58, 47, 0.3);
+    border: 1px solid rgba(232, 220, 196, 0.1);
+  }
+
+  /* ==========================================
+     ELLIPSE SHADOW (Footer)
+     ========================================== */
+  .ellipse-shadow {
+    @apply absolute;
+    width: 400px;
+    height: 40px;
+    background: radial-gradient(
+      ellipse,
+      rgba(0, 0, 0, 0.4) 0%,
+      transparent 70%
+    );
+    filter: blur(8px);
+  }
 }
 
-::-webkit-scrollbar-track {
-  background-color: hsl(var(--muted));
-  border-radius: 9999px;
+@layer utilities {
+  /* ==========================================
+     TEXT COLORS
+     ========================================== */
+  .text-cream {
+    color: var(--cream-300);
+  }
+  .text-cream-light {
+    color: var(--cream-200);
+  }
+  .text-cream-dark {
+    color: var(--cream-400);
+  }
+  .text-cream-muted {
+    color: var(--cream-500);
+  }
+
+  /* ==========================================
+     BACKGROUND COLORS
+     ========================================== */
+  .bg-forest {
+    background-color: var(--forest-800);
+  }
+  .bg-forest-dark {
+    background-color: var(--forest-900);
+  }
+  .bg-forest-darker {
+    background-color: var(--forest-950);
+  }
+
+  /* ==========================================
+     GRADIENTS
+     ========================================== */
+  .gradient-forest {
+    background: linear-gradient(135deg, #1a3a2f 0%, #0f2a1f 50%, #0a1f17 100%);
+  }
+
+  .gradient-spotlight {
+    background: radial-gradient(
+      ellipse 80% 60% at 70% 50%,
+      rgba(232, 220, 196, 0.08) 0%,
+      transparent 60%
+    );
+  }
+
+  /* ==========================================
+     ANIMATIONS
+     ========================================== */
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+
+  .animate-fade-up {
+    animation: fadeUp 0.6s ease-out forwards;
+  }
+
+  .animate-slide-in {
+    animation: slideIn 0.5s ease-out forwards;
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* ==========================================
+     SCROLLBAR
+     ========================================== */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--forest-900);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--forest-600);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--forest-500);
+  }
+
+  /* ==========================================
+     SELECTION
+     ========================================== */
+  ::selection {
+    background: rgba(232, 220, 196, 0.2);
+    color: var(--cream-200);
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: hsl(var(--muted-foreground) / 0.5);
-}
-
-/* Smooth transitions */
-.transition-theme {
-  transition: background-color 0.3s ease, border-color 0.3s ease,
-    color 0.3s ease;
-}
-
-/* Gradient backgrounds */
-.gradient-primary {
-  background: linear-gradient(
-    135deg,
-    hsl(var(--primary)) 0%,
-    hsl(262 83% 45%) 100%
-  );
-}
-
-.gradient-card {
-  background: linear-gradient(
-    180deg,
-    hsl(var(--card)) 0%,
-    hsl(var(--muted)) 100%
-  );
-}
-
-/* Glass effect */
-.glass {
-  backdrop-filter: blur(10px);
-  background: hsl(var(--card) / 0.8);
-}
-
-/* Animation */
+/* ==========================================
+   KEYFRAMES
+   ========================================== */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
@@ -120,30 +690,96 @@
   }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.5s ease-out forwards;
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-@keyframes pulse-slow {
+@keyframes float {
   0%,
   100% {
-    opacity: 1;
+    transform: translateY(0);
   }
   50% {
-    opacity: 0.7;
+    transform: translateY(-10px);
   }
 }
 
-.animate-pulse-slow {
-  animation: pulse-slow 3s ease-in-out infinite;
+@keyframes spotlight {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
-/* Stat card hover effect */
-.stat-card {
-  @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+/* ==========================================
+   H1 HYPOTHESIS PAGE STYLES
+   ========================================== */
+.h1-stat-card {
+  @apply rounded-2xl p-6;
+  background: linear-gradient(
+    135deg,
+    rgba(26, 58, 47, 0.6) 0%,
+    rgba(15, 42, 31, 0.8) 100%
+  );
+  border: 1px solid rgba(232, 220, 196, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
 }
 
-/* Chart container */
-.chart-container {
-  @apply relative w-full h-full min-h-[300px];
+.h1-stat-card:hover {
+  border-color: rgba(232, 220, 196, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.h1-card {
+  @apply rounded-2xl p-6;
+  background: linear-gradient(
+    135deg,
+    rgba(26, 58, 47, 0.5) 0%,
+    rgba(15, 42, 31, 0.7) 100%
+  );
+  border: 1px solid rgba(232, 220, 196, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.h1-info-card {
+  @apply rounded-2xl p-6;
+  background: linear-gradient(
+    145deg,
+    rgba(26, 58, 47, 0.4) 0%,
+    rgba(15, 42, 31, 0.6) 100%
+  );
+  border: 1px solid rgba(232, 220, 196, 0.08);
+  backdrop-filter: blur(8px);
+  transition: all 0.3s ease;
+}
+
+.h1-info-card:hover {
+  border-color: rgba(232, 220, 196, 0.15);
+  background: linear-gradient(
+    145deg,
+    rgba(26, 58, 47, 0.5) 0%,
+    rgba(15, 42, 31, 0.7) 100%
+  );
+}
+
+/* Recharts Custom Styles for H1 */
+.h1-card .recharts-cartesian-grid-horizontal line,
+.h1-card .recharts-cartesian-grid-vertical line {
+  stroke: rgba(232, 220, 196, 0.1);
+}
+
+.h1-card .recharts-scatter-symbol {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }

@@ -447,6 +447,94 @@ function calculateProcrastinationScore(row) {
 }
 
 // ============================================================================
+// SUB-DIMENSION SCORES - Alt Boyut Skorları
+// ============================================================================
+
+/**
+ * Dijital Obezite Ölçeği Alt Boyutları
+ *
+ * Kaynak: Ölçek geliştirme çalışması
+ * Her alt boyut için ortalama skor hesaplanır (1-5 arası)
+ */
+const DIGITAL_OBESITY_SUBDIMENSIONS = {
+  // Ego Sörfü (Ego Surfing): Maddeler 1-6
+  // Kişinin kendisiyle ilgili içerikleri arama ve takip etme davranışı
+  ego: { start: 1, end: 6, label: "Ego Sörfü" },
+
+  // Bağımlılık (Dependency): Maddeler 7-14
+  // Dijital medyaya bağımlılık belirtileri
+  dependency: { start: 7, end: 14, label: "Bağımlılık" },
+
+  // Erişilebilirlik (Accessibility): Maddeler 15-19
+  // Sürekli erişim ihtiyacı ve yoksunluk belirtileri
+  accessibility: { start: 15, end: 19, label: "Erişilebilirlik" },
+
+  // İçerik Yüklemesi (Content Loading): Maddeler 20-26
+  // Aşırı içerik tüketimi ve paylaşımı
+  content: { start: 20, end: 26, label: "İçerik Yüklemesi" },
+
+  // Referans (Reference): Maddeler 27-33
+  // Dijital medyayı bilgi kaynağı olarak kullanma
+  reference: { start: 27, end: 33, label: "Referans" },
+};
+
+/**
+ * Belirli aralıktaki maddelerin ortalamasını hesaplar
+ * @param {Object} row - Veri satırı
+ * @param {string} prefix - Madde öneki (örn: "do_")
+ * @param {number} start - Başlangıç madde numarası
+ * @param {number} end - Bitiş madde numarası
+ * @returns {number|null} - Ortalama skor (1-5) veya null
+ */
+function calculateSubDimensionAverage(row, prefix, start, end) {
+  const values = [];
+
+  for (let i = start; i <= end; i++) {
+    // Normal ve ters kodlanmış maddeleri kontrol et
+    const normalKey = `${prefix}${i}`;
+    const reverseKey = `${prefix}${i}_R`;
+
+    let value = row[normalKey];
+    if (value === undefined || value === null) {
+      value = row[reverseKey];
+    }
+
+    if (typeof value === "number" && !isNaN(value)) {
+      values.push(value);
+    }
+  }
+
+  if (values.length === 0) return null;
+
+  const sum = values.reduce((a, b) => a + b, 0);
+  return parseFloat((sum / values.length).toFixed(3));
+}
+
+/**
+ * Tüm Dijital Obezite alt boyut skorlarını hesaplar
+ * @param {Object} row - Veri satırı
+ * @returns {Object} - Alt boyut skorları
+ */
+function calculateDigitalObesitySubDimensions(row) {
+  return {
+    // Ego Sörfü: do_1 - do_6 ortalaması
+    sub_ego: calculateSubDimensionAverage(row, "do_", 1, 6),
+
+    // Bağımlılık: do_7 - do_14 ortalaması
+    sub_dependency: calculateSubDimensionAverage(row, "do_", 7, 14),
+
+    // Erişilebilirlik: do_15 - do_19 ortalaması
+    sub_accessibility: calculateSubDimensionAverage(row, "do_", 15, 19),
+
+    // İçerik Yüklemesi: do_20 - do_26 ortalaması
+    sub_content: calculateSubDimensionAverage(row, "do_", 20, 26),
+
+    // Referans: do_27 - do_33 ortalaması
+    sub_reference: calculateSubDimensionAverage(row, "do_", 27, 33),
+  };
+}
+
+// ============================================================================
 // MAIN FUNCTIONS
 // ============================================================================
 
@@ -587,6 +675,12 @@ export function cleanData(rawData) {
     cleanedRow.total_akademik_erteleme =
       calculateProcrastinationScore(cleanedRow);
 
+    // -------------------------------------------------------------------------
+    // ADIM 6: ALT BOYUT SKORLARINI HESAPLA
+    // -------------------------------------------------------------------------
+    const subDimensions = calculateDigitalObesitySubDimensions(cleanedRow);
+    Object.assign(cleanedRow, subDimensions);
+
     cleanedData.push(cleanedRow);
   }
 
@@ -653,6 +747,7 @@ export default {
   REVERSE_CODED_ITEMS,
   DIGITAL_OBESITY_REVERSE_ITEMS,
   PROCRASTINATION_REVERSE_ITEMS,
+  DIGITAL_OBESITY_SUBDIMENSIONS,
 };
 
 // ============================================================================

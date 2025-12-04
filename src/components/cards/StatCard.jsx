@@ -32,9 +32,7 @@ export function StatCard({
             {trend && (
               <div className="flex items-center gap-1 text-xs">
                 <TrendingUp className="h-3 w-3 text-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                  {trend}
-                </span>
+                <span className="text-emerald-600 font-medium">{trend}</span>
               </div>
             )}
           </div>

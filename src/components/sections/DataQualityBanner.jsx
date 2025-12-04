@@ -8,11 +8,11 @@ import { Badge } from "../ui/badge";
  */
 export function DataQualityBanner({ valid, filtered }) {
   return (
-    <Card className="bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30 border-violet-200 dark:border-violet-800">
+    <Card className="bg-gradient-to-r from-violet-50 to-purple-50 border-violet-200">
       <CardContent className="p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <Filter className="h-5 w-5 text-violet-600" />
             <span className="font-medium">Veri Kalitesi</span>
           </div>
           <Badge variant="success" className="flex items-center gap-1">
