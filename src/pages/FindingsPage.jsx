@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   Users,
   Clock,
   Brain,
@@ -11,8 +10,8 @@ import {
   BarChart3,
   PieChart as PieChartIcon,
   Info,
-  ChevronRight,
-  Zap,
+  ArrowRight,
+  Sparkles,
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
@@ -27,7 +26,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
 import Navbar from "../components/layout/Navbar";
 import { useData } from "../hooks/useData";
@@ -37,11 +35,6 @@ import { useData } from "../hooks/useData";
  *
  * Bu sayfa hipotez testlerinden önce "Kim katıldı?" ve
  * "Genel eğilimler neler?" sorularını yanıtlar.
- *
- * Bölümler:
- * 1. Katılımcı Profili (Demographics)
- * 2. Betimsel İstatistikler (Gauge Cards)
- * 3. En Yaygın 5 Dijital Alışkanlık (Top 5 Items)
  */
 
 // ============================================================================
@@ -85,43 +78,6 @@ const DIGITAL_OBESITY_ITEMS = {
   do_33: "Hastalıkları internette araştırıp uygularım",
 };
 
-// Renk paleti
-const COLORS = {
-  primary: "#3a7a62",
-  secondary: "#2dd4bf",
-  accent: "#c9a227",
-  slate: {
-    50: "#f8fafc",
-    100: "#f1f5f9",
-    200: "#e2e8f0",
-    300: "#cbd5e1",
-    400: "#94a3b8",
-    500: "#64748b",
-    600: "#475569",
-    700: "#334155",
-    800: "#1e293b",
-    900: "#0f172a",
-  },
-  indigo: {
-    400: "#818cf8",
-    500: "#6366f1",
-    600: "#4f46e5",
-  },
-  teal: {
-    400: "#2dd4bf",
-    500: "#14b8a6",
-    600: "#0d9488",
-  },
-  amber: {
-    400: "#fbbf24",
-    500: "#f59e0b",
-  },
-  rose: {
-    400: "#fb7185",
-    500: "#f43f5e",
-  },
-};
-
 // Pie chart için renkler
 const PIE_COLORS = ["#6366f1", "#f43f5e"]; // Indigo & Rose
 const BAR_COLORS = ["#14b8a6", "#2dd4bf", "#5eead4", "#99f6e4"]; // Teal shades
@@ -133,25 +89,16 @@ const TR_AVERAGE_SCREEN_TIME = 4.5;
 // HELPER FUNCTIONS
 // ============================================================================
 
-/**
- * Ortalama hesaplar
- */
 function calculateMean(values) {
   const valid = values.filter((v) => v != null && !isNaN(v));
   if (valid.length === 0) return 0;
   return valid.reduce((sum, val) => sum + val, 0) / valid.length;
 }
 
-/**
- * Gauge/Progress için yüzde hesaplar (0-100)
- */
 function calculatePercentage(value, max) {
   return Math.min(100, Math.max(0, (value / max) * 100));
 }
 
-/**
- * Renk skalası - değere göre yeşilden kırmızıya
- */
 function getColorByValue(value, max, reverse = false) {
   const ratio = value / max;
   const adjusted = reverse ? 1 - ratio : ratio;
@@ -170,7 +117,52 @@ function getColorByValue(value, max, reverse = false) {
 // ============================================================================
 
 /**
- * Radial Progress / Gauge Card Component
+ * StatCard Component - Hero istatistik kartları (Responsive)
+ */
+function StatCard({ icon: Icon, value, label, color = "indigo" }) {
+  const colorClasses = {
+    indigo: "from-indigo-500/20 to-violet-500/20 border-indigo-400/30",
+    teal: "from-teal-500/20 to-emerald-500/20 border-teal-400/30",
+    amber: "from-amber-500/20 to-orange-500/20 border-amber-400/30",
+  };
+
+  const iconColors = {
+    indigo: "text-indigo-400",
+    teal: "text-teal-400",
+    amber: "text-amber-400",
+  };
+
+  return (
+    <div
+      className={`
+        relative rounded-xl sm:rounded-2xl
+        p-3 sm:p-4 md:p-5
+        bg-gradient-to-br ${colorClasses[color]}
+        border backdrop-blur-sm
+        transition-all duration-300
+        hover:scale-[1.02] hover:shadow-lg
+      `}
+    >
+      {/* Mobil: Dikey düzen, Tablet+: Yatay düzen */}
+      <div className="flex flex-col sm:flex-row items-center sm:items-center gap-2 sm:gap-3">
+        <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-cream-300/10">
+          <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${iconColors[color]}`} />
+        </div>
+        <div className="text-center sm:text-left">
+          <p className="font-heading font-bold text-cream-light text-lg sm:text-xl md:text-2xl leading-none">
+            {value}
+          </p>
+          <p className="text-cream-muted text-[10px] sm:text-xs mt-0.5">
+            {label}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * GaugeCard Component - Radial progress göstergeleri
  */
 function GaugeCard({
   title,
@@ -183,26 +175,25 @@ function GaugeCard({
 }) {
   const percentage = calculatePercentage(value, maxValue);
   const colors = getColorByValue(value, maxValue, colorReverse);
-  const circumference = 2 * Math.PI * 45; // radius = 45
+  const circumference = 2 * Math.PI * 45;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="h1-card flex flex-col items-center p-6">
+    <div className="findings-card flex flex-col items-center p-5 sm:p-6">
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <div className={`p-2 rounded-lg ${colors.bg}`}>
           <Icon className={`w-5 h-5 ${colors.text}`} />
         </div>
-        <h3 className="text-cream-light font-semibold text-sm">{title}</h3>
+        <h3 className="text-cream-light font-semibold fluid-sm">{title}</h3>
       </div>
 
       {/* Gauge */}
-      <div className="relative w-32 h-32 mb-4">
+      <div className="relative w-28 h-28 sm:w-32 sm:h-32 mb-4">
         <svg
           className="w-full h-full transform -rotate-90"
           viewBox="0 0 100 100"
         >
-          {/* Background circle */}
           <circle
             cx="50"
             cy="50"
@@ -212,7 +203,6 @@ function GaugeCard({
             strokeWidth="8"
             className="text-forest-700/50"
           />
-          {/* Progress circle */}
           <circle
             cx="50"
             cy="50"
@@ -226,18 +216,16 @@ function GaugeCard({
             className="transition-all duration-1000 ease-out"
           />
         </svg>
-        {/* Center value */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-2xl font-bold font-mono ${colors.text}`}>
+          <span className={`fluid-xl font-bold font-mono ${colors.text}`}>
             {typeof value === "number" ? value.toFixed(1) : value}
           </span>
-          <span className="text-cream-muted text-xs">{unit}</span>
+          <span className="text-cream-muted fluid-xs">{unit}</span>
         </div>
       </div>
 
-      {/* Insight text */}
       {insight && (
-        <p className="text-cream-muted text-xs text-center leading-relaxed">
+        <p className="text-cream-muted fluid-xs text-center leading-relaxed">
           {insight}
         </p>
       )}
@@ -246,13 +234,12 @@ function GaugeCard({
 }
 
 /**
- * Top 5 Item Card
+ * TopItemCard Component - Top 5 madde kartı
  */
 function TopItemCard({ rank, itemCode, itemText, avgScore, maxScore = 5 }) {
   const percentage = (avgScore / maxScore) * 100;
   const colors = getColorByValue(avgScore, maxScore);
 
-  // Rank badge renkleri
   const rankColors = {
     1: "bg-amber-500 text-amber-950",
     2: "bg-slate-300 text-slate-800",
@@ -262,11 +249,11 @@ function TopItemCard({ rank, itemCode, itemText, avgScore, maxScore = 5 }) {
   };
 
   return (
-    <div className="h1-card p-4 hover:bg-forest-700/50 transition-colors">
+    <div className="findings-card p-4 hover:border-cream-300/20 transition-all duration-300">
       <div className="flex items-start gap-4">
         {/* Rank Badge */}
         <div
-          className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+          className={`w-8 h-8 rounded-full flex items-center justify-center font-bold fluid-sm flex-shrink-0 ${
             rankColors[rank] || "bg-slate-600 text-white"
           }`}
         >
@@ -275,19 +262,18 @@ function TopItemCard({ rank, itemCode, itemText, avgScore, maxScore = 5 }) {
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          {/* Item code */}
-          <span className="text-cream-muted text-xs font-mono">{itemCode}</span>
-
-          {/* Item text */}
-          <p className="text-cream-light text-sm font-medium mt-1 line-clamp-2">
+          <span className="text-cream-muted fluid-xs font-mono">
+            {itemCode}
+          </span>
+          <p className="text-cream-light fluid-sm font-medium mt-1 line-clamp-2">
             {itemText}
           </p>
 
           {/* Progress bar */}
           <div className="mt-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-cream-muted text-xs">Ortalama Puan</span>
-              <span className={`font-mono font-bold text-sm ${colors.text}`}>
+              <span className="text-cream-muted fluid-xs">Ortalama Puan</span>
+              <span className={`font-mono font-bold fluid-sm ${colors.text}`}>
                 {avgScore.toFixed(2)} / {maxScore}
               </span>
             </div>
@@ -308,20 +294,38 @@ function TopItemCard({ rank, itemCode, itemText, avgScore, maxScore = 5 }) {
 }
 
 /**
- * Section Header Component
+ * SectionHeader Component
  */
-function SectionHeader({ icon: Icon, title, subtitle, color = "accent-gold" }) {
+function SectionHeader({ icon: Icon, title, subtitle }) {
   return (
-    <div className="mb-8">
-      <div className="flex items-center gap-3 mb-2">
-        <div className={`p-2 rounded-xl bg-${color}/20`}>
-          <Icon className={`w-5 h-5 text-${color}`} />
-        </div>
-        <h2 className="text-xl md:text-2xl font-heading text-cream-light">
-          {title}
-        </h2>
+    <div className="text-center mb-10 sm:mb-12 animate-fade-up">
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream-300/10 border border-cream-300/20 mb-4">
+        <Icon className="w-4 h-4 text-cream-300" />
+        <span className="text-cream-300 font-medium fluid-xs uppercase tracking-wider">
+          {subtitle}
+        </span>
       </div>
-      {subtitle && <p className="text-cream-muted text-sm ml-12">{subtitle}</p>}
+      <h2 className="section-title">{title}</h2>
+    </div>
+  );
+}
+
+/**
+ * ChartCard Component - Grafik kartı wrapper
+ */
+function ChartCard({
+  icon: Icon,
+  title,
+  children,
+  iconColor = "text-indigo-400",
+}) {
+  return (
+    <div className="findings-card p-5 sm:p-6">
+      <div className="flex items-center gap-2 mb-6">
+        <Icon className={`w-5 h-5 ${iconColor}`} />
+        <h3 className="text-cream-light font-semibold fluid-base">{title}</h3>
+      </div>
+      {children}
     </div>
   );
 }
@@ -334,9 +338,9 @@ function CustomTooltip({ active, payload, label }) {
 
   return (
     <div className="bg-forest-800 border border-cream-dark/20 rounded-lg px-4 py-3 shadow-xl">
-      <p className="text-cream-light font-semibold text-sm mb-1">{label}</p>
+      <p className="text-cream-light font-semibold fluid-sm mb-1">{label}</p>
       {payload.map((entry, index) => (
-        <p key={index} className="text-cream-muted text-xs">
+        <p key={index} className="text-cream-muted fluid-xs">
           {entry.name}:{" "}
           <span className="font-mono font-bold text-cream-light">
             {entry.value}
@@ -371,7 +375,7 @@ export default function FindingsPage() {
       };
     }
 
-    // ----- 1. Demographics: Gender Distribution -----
+    // Gender Distribution
     const genderCounts = {};
     data.forEach((d) => {
       const gender = d.cinsiyet || "Bilinmiyor";
@@ -382,7 +386,7 @@ export default function FindingsPage() {
       .filter(([key]) => key !== "Bilinmiyor")
       .map(([name, value]) => ({ name, value }));
 
-    // ----- 2. Demographics: Class Distribution -----
+    // Class Distribution
     const classCounts = {};
     data.forEach((d) => {
       const sinif = d.sinif;
@@ -394,38 +398,27 @@ export default function FindingsPage() {
 
     const classData = Object.entries(classCounts)
       .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => {
-        // Sınıf numarasına göre sırala
-        const numA = parseInt(a.name);
-        const numB = parseInt(b.name);
-        return numA - numB;
-      });
+      .sort((a, b) => parseInt(a.name) - parseInt(b.name));
 
-    // ----- 3. Variable Averages -----
-    // Dijital Obezite (normalize edilmiş 1-5 skala)
+    // Variable Averages
     const obesityScores = data
       .map((d) => d.total_dijital_obezite)
       .filter((v) => v != null && !isNaN(v));
     const totalObesityMean = calculateMean(obesityScores);
-    // 33 madde * 5 = 165 max, normalize et 1-5 skalaya
-    const avgDigitalObesity = (totalObesityMean / 33) * 1; // Her madde 1-5, ortalama
+    const avgDigitalObesity = (totalObesityMean / 33) * 1;
 
-    // Akademik Erteleme (normalize edilmiş 1-5 skala)
     const procrastinationScores = data
       .map((d) => d.total_akademik_erteleme)
       .filter((v) => v != null && !isNaN(v));
     const totalProcrastinationMean = calculateMean(procrastinationScores);
-    // 19 madde, normalize et
     const avgProcrastination = totalProcrastinationMean / 19;
 
-    // Ekran Süresi (saat)
     const screenTimes = data
       .map((d) => d.ekran_suresi_saat)
       .filter((v) => v != null && !isNaN(v));
     const avgScreenTime = calculateMean(screenTimes);
 
-    // ----- 4. Item Analysis: Top 5 Digital Obesity Items -----
-    // Her madde için ortalama hesapla
+    // Top 5 Digital Obesity Items
     const itemAverages = [];
     const itemKeys = Object.keys(DIGITAL_OBESITY_ITEMS);
 
@@ -445,7 +438,6 @@ export default function FindingsPage() {
       }
     });
 
-    // Azalan sırada sırala ve ilk 5'i al
     const topItems = itemAverages
       .sort((a, b) => b.average - a.average)
       .slice(0, 5);
@@ -470,7 +462,7 @@ export default function FindingsPage() {
       <div className="min-h-screen gradient-forest flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-accent-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-cream-muted">Veriler yükleniyor...</p>
+          <p className="text-cream-muted fluid-base">Veriler yükleniyor...</p>
         </div>
       </div>
     );
@@ -481,13 +473,12 @@ export default function FindingsPage() {
       <div className="min-h-screen gradient-forest flex items-center justify-center">
         <div className="text-center text-red-400">
           <AlertCircle className="w-12 h-12 mx-auto mb-4" />
-          <p>Hata: {error}</p>
+          <p className="fluid-base">Hata: {error}</p>
         </div>
       </div>
     );
   }
 
-  // Screen time insight
   const screenTimeInsight =
     calculations.avgScreenTime > TR_AVERAGE_SCREEN_TIME
       ? `Türkiye ortalamasının (${TR_AVERAGE_SCREEN_TIME} saat) üzerinde`
@@ -498,72 +489,116 @@ export default function FindingsPage() {
   // =========================================================================
 
   return (
-    <div className="min-h-screen gradient-forest">
+    <div className="min-h-screen gradient-forest relative overflow-hidden">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 pb-12 px-4 sm:px-6">
-        <div className="container mx-auto">
-          {/* Back Button */}
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-cream-muted hover:text-cream-light transition-colors mb-6"
-          >
-            <ArrowLeft size={18} />
-            <span className="text-sm">Ana Sayfa</span>
-          </Link>
+      <section className="hero-section pt-20 sm:pt-24 lg:pt-28">
+        {/* Spotlight Effect */}
+        <div className="hero-spotlight" />
 
-          {/* Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/20 border border-indigo-500/30 mb-6">
-              <BarChart3 className="w-4 h-4 text-indigo-400" />
-              <span className="text-indigo-400 font-semibold text-sm">
-                Betimsel İstatistikler
-              </span>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+          {/* Hero Content */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center py-12 sm:py-16 lg:py-20">
+            {/* Left - Text Content */}
+            <div className="text-center lg:text-left animate-fade-up">
+              <p className="hero-subtitle mb-4">
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  BETİMSEL İSTATİSTİKLER
+                </span>
+              </p>
+
+              <h1 className="hero-title mb-6">
+                ARAŞTIRMA
+                <br />
+                <span className="text-cream-400">BULGULARI</span>
+              </h1>
+
+              <p className="hero-description mb-8 mx-auto lg:mx-0">
+                Araştırmaya katılan üniversite öğrencilerinin profili ve dijital
+                alışkanlıklarına dair kapsamlı betimsel analiz sonuçları.
+              </p>
+
+              {/* Quick Stats - Responsive Grid */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 w-full max-w-md mx-auto lg:mx-0">
+                <StatCard
+                  icon={Users}
+                  value={calculations.validCount}
+                  label="Katılımcı"
+                  color="indigo"
+                />
+                <StatCard
+                  icon={Smartphone}
+                  value={calculations.avgDigitalObesity.toFixed(1)}
+                  label="DO Ort."
+                  color="teal"
+                />
+                <StatCard
+                  icon={Clock}
+                  value={`${calculations.avgScreenTime.toFixed(1)}h`}
+                  label="Ekran"
+                  color="amber"
+                />
+              </div>
             </div>
 
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading text-cream-light leading-tight mb-4">
-              Dijital
-              <span className="text-indigo-400"> Demografi</span>
-            </h1>
+            {/* Right - Image */}
+            <div
+              className="flex justify-center lg:justify-end animate-fade-up"
+              style={{ animationDelay: "200ms" }}
+            >
+              <div className="relative">
+                {/* Image Backlight */}
+                <div className="image-backlight" />
 
-            <p className="text-lg text-cream-muted max-w-2xl mx-auto">
-              Araştırmaya katılan üniversite öğrencilerinin profili ve dijital
-              alışkanlıklarına genel bakış
-            </p>
+                {/* Main Image */}
+                <img
+                  src="/assets/findings/finding.png"
+                  alt="Araştırma Bulguları"
+                  className="
+                    relative z-10
+                    w-[350px] sm:w-[430px] lg:w-[540px] xl:w-[610px]
+                    h-auto
+                    drop-shadow-2xl
+                    animate-float
+                  "
+                  onError={(e) => {
+                    // Fallback to shared folder
+                    e.target.src = "/assets/shared/research.png";
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Section 1: Katılımcı Profili (Demographics) */}
-      <section className="py-12 px-4 sm:px-6">
-        <div className="container mx-auto">
+      {/* Section 1: Katılımcı Profili */}
+      <section className="section pb-16 sm:pb-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <SectionHeader
             icon={Users}
             title="Katılımcı Profili"
-            subtitle="Demografik dağılım ve katılımcı özellikleri"
-            color="indigo-400"
+            subtitle="Demografik Dağılım"
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             {/* Gender Pie Chart */}
-            <div className="h1-card p-6">
-              <div className="flex items-center gap-2 mb-6">
-                <PieChartIcon className="w-5 h-5 text-indigo-400" />
-                <h3 className="text-cream-light font-semibold">
-                  Cinsiyet Dağılımı
-                </h3>
-              </div>
-
-              <div className="h-64">
+            <ChartCard
+              icon={PieChartIcon}
+              title="Cinsiyet Dağılımı"
+              iconColor="text-indigo-400"
+            >
+              <div className="h-56 sm:h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
                       data={calculations.genderData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={60}
-                      outerRadius={90}
+                      innerRadius={50}
+                      outerRadius={80}
                       paddingAngle={4}
                       dataKey="value"
                       label={({ name, percent }) =>
@@ -594,7 +629,7 @@ export default function FindingsPage() {
                         backgroundColor: PIE_COLORS[index % PIE_COLORS.length],
                       }}
                     />
-                    <span className="text-cream-muted text-sm">
+                    <span className="text-cream-muted fluid-sm">
                       {entry.name}:{" "}
                       <span className="font-mono font-bold text-cream-light">
                         {entry.value}
@@ -603,16 +638,15 @@ export default function FindingsPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </ChartCard>
 
             {/* Class Bar Chart */}
-            <div className="h1-card p-6">
-              <div className="flex items-center gap-2 mb-6">
-                <BarChart3 className="w-5 h-5 text-teal-400" />
-                <h3 className="text-cream-light font-semibold">Sınıf Düzeyi</h3>
-              </div>
-
-              <div className="h-64">
+            <ChartCard
+              icon={BarChart3}
+              title="Sınıf Düzeyi Dağılımı"
+              iconColor="text-teal-400"
+            >
+              <div className="h-56 sm:h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={calculations.classData} layout="vertical">
                     <CartesianGrid
@@ -649,25 +683,23 @@ export default function FindingsPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </ChartCard>
           </div>
         </div>
       </section>
 
       {/* Section 2: Betimsel İstatistikler (Gauge Cards) */}
-      <section className="py-12 px-4 sm:px-6 bg-forest-800/30">
-        <div className="container mx-auto">
+      <section className="py-16 sm:py-20 bg-forest-800/30">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <SectionHeader
             icon={TrendingUp}
-            title="Betimsel İstatistikler"
-            subtitle="Temel değişkenlerin ortalama değerleri"
-            color="teal-400"
+            title="Ortalama Değerler"
+            subtitle="Betimsel İstatistikler"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Dijital Obezite Gauge */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <GaugeCard
-              title="Ortalama Dijital Obezite"
+              title="Dijital Obezite"
               value={calculations.avgDigitalObesity}
               maxValue={5}
               unit="/ 5.0"
@@ -675,9 +707,8 @@ export default function FindingsPage() {
               insight="Yüksek değerler daha fazla dijital bağımlılık gösterir"
             />
 
-            {/* Akademik Erteleme Gauge */}
             <GaugeCard
-              title="Ortalama Erteleme"
+              title="Akademik Erteleme"
               value={calculations.avgProcrastination}
               maxValue={5}
               unit="/ 5.0"
@@ -685,9 +716,8 @@ export default function FindingsPage() {
               insight="Yüksek değerler daha fazla erteleme davranışı gösterir"
             />
 
-            {/* Ekran Süresi Gauge */}
             <GaugeCard
-              title="Ortalama Ekran Süresi"
+              title="Ekran Süresi"
               value={calculations.avgScreenTime}
               maxValue={10}
               unit="saat/gün"
@@ -699,24 +729,23 @@ export default function FindingsPage() {
       </section>
 
       {/* Section 3: En Yaygın 5 Dijital Alışkanlık */}
-      <section className="py-12 px-4 sm:px-6">
-        <div className="container mx-auto">
+      <section className="section pb-16 sm:pb-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <SectionHeader
             icon={Award}
             title="En Yaygın 5 Dijital Alışkanlık"
-            subtitle="Öğrencilerin en çok katıldığı dijital obezite maddeleri"
-            color="amber-400"
+            subtitle="Madde Analizi"
           />
 
           {/* Info Banner */}
-          <div className="h1-card bg-amber-500/10 border border-amber-500/30 p-4 mb-6">
+          <div className="findings-card bg-amber-500/10 border-amber-500/30 p-4 sm:p-5 mb-8 animate-fade-up">
             <div className="flex items-start gap-3">
               <Info className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-cream-light text-sm font-medium mb-1">
+                <p className="text-cream-light fluid-sm font-medium mb-1">
                   Nasıl Yorumlanır?
                 </p>
-                <p className="text-cream-muted text-xs leading-relaxed">
+                <p className="text-cream-muted fluid-xs leading-relaxed">
                   Bu liste, 1-5 Likert ölçeğinde katılımcıların en yüksek
                   ortalama puan verdiği maddeleri gösterir. Yüksek puan, o
                   davranışın daha yaygın olduğu anlamına gelir.
@@ -726,41 +755,69 @@ export default function FindingsPage() {
           </div>
 
           {/* Top 5 List */}
-          <div className="space-y-4">
+          <div className="grid gap-4">
             {calculations.topItems.map((item, index) => (
-              <TopItemCard
+              <div
                 key={item.code}
-                rank={index + 1}
-                itemCode={item.code.toUpperCase()}
-                itemText={item.text}
-                avgScore={item.average}
-              />
+                className="animate-fade-up"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <TopItemCard
+                  rank={index + 1}
+                  itemCode={item.code.toUpperCase()}
+                  itemText={item.text}
+                  avgScore={item.average}
+                />
+              </div>
             ))}
           </div>
 
-          {/* No data message */}
           {calculations.topItems.length === 0 && (
-            <div className="h1-card p-8 text-center">
+            <div className="findings-card p-8 text-center">
               <AlertCircle className="w-12 h-12 text-cream-muted mx-auto mb-4" />
-              <p className="text-cream-muted">Henüz yeterli veri bulunmuyor.</p>
+              <p className="text-cream-muted fluid-base">
+                Henüz yeterli veri bulunmuyor.
+              </p>
             </div>
           )}
         </div>
       </section>
 
-      {/* Data Quality Footer */}
-      <section className="py-8 px-4 sm:px-6 border-t border-cream-dark/20">
-        <div className="container mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* CTA Section */}
+      <section className="pb-20 sm:pb-28">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div
+            className="
+              hypothesis-cta animate-fade-up
+              flex flex-col items-center
+            "
+          >
+            <Sparkles className="w-8 h-8 text-cream-dark mb-4" />
+            <h3
+              className="
+                font-heading font-bold text-cream-light mb-4
+                fluid-2xl sm:fluid-3xl text-center
+              "
+            >
+              Hipotez Testlerine Hazır mısınız?
+            </h3>
+            <p
+              className="
+                text-cream-muted mb-8 max-w-xl text-center
+                fluid-base
+              "
+            >
+              Betimsel bulgulardan sonra araştırma hipotezlerimizi test edelim.
+            </p>
+
             {/* Data Quality Note */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 mb-6">
               <CheckCircle2 className="w-5 h-5 text-teal-400" />
-              <p className="text-cream-muted text-sm">
-                Veriler{" "}
+              <p className="text-cream-muted fluid-sm">
                 <span className="font-mono font-bold text-cream-light">
                   {calculations.validCount}
                 </span>{" "}
-                katılımcı üzerinden hesaplanmıştır.
+                katılımcı verisi analiz edildi
                 {stats?.filtered > 0 && (
                   <span className="text-amber-400 ml-1">
                     ({stats.filtered} yanıt dikkat kontrolünde elendi)
@@ -769,17 +826,26 @@ export default function FindingsPage() {
               </p>
             </div>
 
-            {/* Navigation */}
-            <Link
-              to="/hypotheses"
-              className="btn-primary inline-flex items-center gap-2"
-            >
-              Hipotez Testlerine Git
-              <ChevronRight size={18} />
-            </Link>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link
+                to="/hypotheses"
+                className="btn-primary inline-flex items-center gap-2"
+              >
+                Hipotez Testleri
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/results" className="btn-outline">
+                Sonuçlar
+              </Link>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Ellipse Shadow */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+        <div className="ellipse-shadow" />
+      </div>
     </div>
   );
 }

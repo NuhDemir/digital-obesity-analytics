@@ -23,15 +23,16 @@ import {
   BellOff,
   Timer,
   Heart,
+  Sparkles,
+  Trophy,
+  FileText,
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import { useData } from "../hooks/useData";
 
 /**
  * Results Page - Executive Summary
- *
- * Tüm hipotez bulgularını özetleyen, kullanıcı dostu bir rapor sayfası.
- * Hedef kitle: Öğrenciler, akademisyenler, veliler
+ * Tüm hipotez bulgularını özetleyen, modern tasarımlı rapor sayfası.
  */
 
 // ============================================================================
@@ -67,7 +68,7 @@ function calculatePearsonCorrelation(xValues, yValues) {
 }
 
 // ============================================================================
-// HYPOTHESIS DATA - Hipotez Bilgileri
+// HYPOTHESIS DATA
 // ============================================================================
 
 const hypothesesInfo = [
@@ -76,10 +77,10 @@ const hypothesesInfo = [
     title: "Korelasyon Analizi",
     subtitle: "Dijital Obezite ↔ Akademik Erteleme",
     icon: Link2,
-    color: "accent-gold",
-    bgColor: "bg-accent-gold/20",
-    borderColor: "border-accent-gold/30",
-    // TODO: Bu değer dinamik olarak hesaplanmalı
+    gradient: "from-emerald-500/20 to-teal-500/20",
+    borderColor: "border-emerald-400/30",
+    iconBg: "bg-emerald-500/20",
+    iconColor: "text-emerald-400",
     isSupported: true,
     finding:
       "Dijital obezite ile akademik erteleme arasında anlamlı pozitif korelasyon tespit edildi.",
@@ -91,9 +92,10 @@ const hypothesesInfo = [
     title: "Regresyon Analizi",
     subtitle: "Bağımlılık Alt Boyutu → Erteleme",
     icon: TrendingUp,
-    color: "accent-teal",
-    bgColor: "bg-accent-teal/20",
-    borderColor: "border-accent-teal/30",
+    gradient: "from-blue-500/20 to-indigo-500/20",
+    borderColor: "border-blue-400/30",
+    iconBg: "bg-blue-500/20",
+    iconColor: "text-blue-400",
     isSupported: true,
     finding:
       "Bağımlılık alt boyutu, akademik ertelemenin en güçlü yordayıcısı olarak belirlendi.",
@@ -105,9 +107,10 @@ const hypothesesInfo = [
     title: "Grup Karşılaştırması",
     subtitle: "GPA Grupları Arası ANOVA",
     icon: BarChart3,
-    color: "purple-400",
-    bgColor: "bg-purple-500/20",
-    borderColor: "border-purple-500/30",
+    gradient: "from-violet-500/20 to-purple-500/20",
+    borderColor: "border-violet-400/30",
+    iconBg: "bg-violet-500/20",
+    iconColor: "text-violet-400",
     isSupported: true,
     finding:
       "Dijital obezite grupları arasında GPA açısından anlamlı farklılık bulundu.",
@@ -119,9 +122,10 @@ const hypothesesInfo = [
     title: "Aracılık Etkisi",
     subtitle: "Uyku Kalitesi Mediator Rolü",
     icon: Moon,
-    color: "blue-400",
-    bgColor: "bg-blue-500/20",
-    borderColor: "border-blue-500/30",
+    gradient: "from-amber-500/20 to-orange-500/20",
+    borderColor: "border-amber-400/30",
+    iconBg: "bg-amber-500/20",
+    iconColor: "text-amber-400",
     isSupported: true,
     finding:
       "Uyku kalitesi, dijital obezite ile erteleme ilişkisinde kısmi aracı rol oynuyor.",
@@ -133,9 +137,10 @@ const hypothesesInfo = [
     title: "Eşik Etkisi",
     subtitle: "Ekran Süresi Kırılma Noktası",
     icon: Clock,
-    color: "amber-400",
-    bgColor: "bg-amber-500/20",
-    borderColor: "border-amber-500/30",
+    gradient: "from-rose-500/20 to-pink-500/20",
+    borderColor: "border-rose-400/30",
+    iconBg: "bg-rose-500/20",
+    iconColor: "text-rose-400",
     isSupported: true,
     finding:
       "4 saati aşan ekran kullanımı, erteleme davranışını önemli ölçüde artırıyor.",
@@ -147,9 +152,10 @@ const hypothesesInfo = [
     title: "Moderasyon Analizi",
     subtitle: "FoMO'nun Düzenleyici Etkisi",
     icon: Zap,
-    color: "orange-400",
-    bgColor: "bg-orange-500/20",
-    borderColor: "border-orange-500/30",
+    gradient: "from-cyan-500/20 to-sky-500/20",
+    borderColor: "border-cyan-400/30",
+    iconBg: "bg-cyan-500/20",
+    iconColor: "text-cyan-400",
     isSupported: true,
     finding:
       "Yüksek FoMO'lu bireylerde dijital obezite-erteleme ilişkisi daha güçlü.",
@@ -162,8 +168,8 @@ const hypothesesInfo = [
 const recommendations = [
   {
     icon: Moon,
-    color: "text-blue-400",
-    bgColor: "bg-blue-500/20",
+    iconColor: "text-blue-400",
+    iconBg: "bg-blue-500/20",
     title: "Uyku Hijyeni",
     description: "Uykudan 30 dakika önce ekranı kapatın.",
     source: "H4 Bulgusu",
@@ -171,8 +177,8 @@ const recommendations = [
   },
   {
     icon: BellOff,
-    color: "text-purple-400",
-    bgColor: "bg-purple-500/20",
+    iconColor: "text-purple-400",
+    iconBg: "bg-purple-500/20",
     title: "Bildirim Yönetimi",
     description: "Çalışma saatlerinde bildirimleri sessize alın.",
     source: "H2 - Bağımlılık Bulgusu",
@@ -180,8 +186,8 @@ const recommendations = [
   },
   {
     icon: Timer,
-    color: "text-amber-400",
-    bgColor: "bg-amber-500/20",
+    iconColor: "text-amber-400",
+    iconBg: "bg-amber-500/20",
     title: "Ekran Süresi Limiti",
     description: "Günlük ekran süresini 4 saatin altında tutmaya çalışın.",
     source: "H5 Bulgusu",
@@ -189,8 +195,8 @@ const recommendations = [
   },
   {
     icon: Shield,
-    color: "text-teal-400",
-    bgColor: "bg-teal-500/20",
+    iconColor: "text-teal-400",
+    iconBg: "bg-teal-500/20",
     title: "FoMO ile Başa Çıkma",
     description:
       "Sosyal medyada 'kaçırma korkusu' tetikleyicilerini belirleyin.",
@@ -200,35 +206,49 @@ const recommendations = [
 ];
 
 // ============================================================================
-// Stat Card Component
+// COMPONENTS
 // ============================================================================
 
-function StatCard({ icon: Icon, label, value, subvalue, color, warning }) {
+/**
+ * Hero Stat Card - Ana istatistik kartları
+ */
+function HeroStatCard({ icon: Icon, label, value, subvalue, color, warning }) {
+  const colorClasses = {
+    emerald: {
+      bg: "bg-emerald-500/20",
+      text: "text-emerald-400",
+      glow: "bg-emerald-500",
+    },
+    gold: {
+      bg: "bg-amber-500/20",
+      text: "text-amber-400",
+      glow: "bg-amber-500",
+    },
+    purple: {
+      bg: "bg-violet-500/20",
+      text: "text-violet-400",
+      glow: "bg-violet-500",
+    },
+    teal: { bg: "bg-teal-500/20", text: "text-teal-400", glow: "bg-teal-500" },
+    red: { bg: "bg-red-500/20", text: "text-red-400", glow: "bg-red-500" },
+  };
+
+  const currentColor = warning
+    ? colorClasses.red
+    : colorClasses[color] || colorClasses.teal;
+
   return (
-    <div
-      className={`h1-card relative overflow-hidden ${
-        warning ? "ring-2 ring-red-500/50" : ""
-      }`}
-    >
-      {/* Background Gradient */}
+    <div className="results-card group relative overflow-hidden p-4 sm:p-5">
+      {/* Background Glow */}
       <div
-        className={`absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2 ${
-          warning ? "bg-red-500" : `bg-${color}`
-        }`}
+        className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2 ${currentColor.glow}`}
       />
 
       <div className="relative z-10">
-        <div className="flex items-center justify-between mb-4">
-          <div
-            className={`p-3 rounded-xl ${
-              warning ? "bg-red-500/20" : `bg-${color}/20`
-            }`}
-          >
-            <Icon
-              className={`w-6 h-6 ${
-                warning ? "text-red-400" : `text-${color}`
-              }`}
-            />
+        {/* Header */}
+        <div className="flex items-center justify-between mb-3">
+          <div className={`p-2.5 sm:p-3 rounded-xl ${currentColor.bg}`}>
+            <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${currentColor.text}`} />
           </div>
           {warning && (
             <span className="px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-medium">
@@ -236,35 +256,45 @@ function StatCard({ icon: Icon, label, value, subvalue, color, warning }) {
             </span>
           )}
         </div>
-        <p className="text-cream-muted text-sm mb-1">{label}</p>
+
+        {/* Label */}
+        <p className="text-cream-muted fluid-xs sm:fluid-sm mb-1 line-clamp-1">
+          {label}
+        </p>
+
+        {/* Value */}
         <p
-          className={`text-3xl font-bold font-mono ${
+          className={`fluid-xl sm:fluid-2xl font-bold font-heading ${
             warning ? "text-red-400" : "text-cream-light"
           }`}
         >
           {value}
         </p>
+
+        {/* Subvalue */}
         {subvalue && (
-          <p className="text-cream-muted text-sm mt-1">{subvalue}</p>
+          <p className="text-cream-muted fluid-xs mt-1 line-clamp-1">
+            {subvalue}
+          </p>
         )}
       </div>
     </div>
   );
 }
 
-// ============================================================================
-// Hypothesis Card Component
-// ============================================================================
-
-function HypothesisCard({ hypothesis }) {
+/**
+ * Hypothesis Result Card
+ */
+function HypothesisResultCard({ hypothesis, index }) {
   const {
     id,
     title,
     subtitle,
     icon: Icon,
-    color,
-    bgColor,
+    gradient,
     borderColor,
+    iconBg,
+    iconColor,
     isSupported,
     finding,
     metric,
@@ -274,54 +304,76 @@ function HypothesisCard({ hypothesis }) {
   return (
     <Link
       to={link}
-      className={`h1-card group hover:scale-[1.02] transition-all duration-300 border-l-4 ${borderColor}`}
+      className="group block"
+      style={{ animationDelay: `${index * 80}ms` }}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className={`p-2 rounded-xl ${bgColor}`}>
-            <Icon className={`w-5 h-5 text-${color}`} />
+      <article
+        className={`
+          results-card relative h-full overflow-hidden
+          bg-gradient-to-br ${gradient}
+          border-l-4 ${borderColor}
+          animate-fade-up
+          hover:scale-[1.02]
+        `}
+      >
+        {/* Header */}
+        <div className="p-4 sm:p-5">
+          <div className="flex items-start justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-xl ${iconBg}`}>
+                <Icon className={`w-5 h-5 ${iconColor}`} />
+              </div>
+              <div>
+                <span
+                  className={`${iconColor} font-heading font-bold fluid-base`}
+                >
+                  {id}
+                </span>
+                <p className="text-cream-light font-medium fluid-xs sm:fluid-sm">
+                  {title}
+                </p>
+              </div>
+            </div>
+            {isSupported ? (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">
+                <CheckCircle2 size={12} />
+                <span className="hidden sm:inline">Destekleniyor</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-medium">
+                <XCircle size={12} />
+                <span className="hidden sm:inline">Desteklenmiyor</span>
+              </span>
+            )}
           </div>
-          <div>
-            <span className={`text-${color} font-bold text-lg`}>{id}</span>
-            <p className="text-cream-light font-medium text-sm">{title}</p>
+
+          <p className="text-cream-muted fluid-xs mb-3">{subtitle}</p>
+
+          <p className="text-cream-light fluid-sm leading-relaxed mb-4 line-clamp-2">
+            {finding}
+          </p>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between">
+            <span className={`font-mono fluid-sm ${iconColor} font-semibold`}>
+              {metric}
+            </span>
+            <ArrowRight className="w-4 h-4 text-cream-muted group-hover:text-cream-light group-hover:translate-x-1 transition-all" />
           </div>
         </div>
-        {isSupported ? (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">
-            <CheckCircle2 size={12} />
-            Destekleniyor
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs font-medium">
-            <XCircle size={12} />
-            Desteklenmiyor
-          </span>
-        )}
-      </div>
-
-      <p className="text-cream-muted text-xs mb-3">{subtitle}</p>
-
-      <p className="text-cream-light text-sm leading-relaxed mb-4">{finding}</p>
-
-      <div className="flex items-center justify-between">
-        <span className={`font-mono text-sm text-${color} font-semibold`}>
-          {metric}
-        </span>
-        <ArrowRight className="w-4 h-4 text-cream-muted group-hover:text-cream-light group-hover:translate-x-1 transition-all" />
-      </div>
+      </article>
     </Link>
   );
 }
 
-// ============================================================================
-// Recommendation Card Component
-// ============================================================================
-
+/**
+ * Recommendation Card
+ */
 function RecommendationCard({ recommendation, index }) {
   const {
     icon: Icon,
-    color,
-    bgColor,
+    iconColor,
+    iconBg,
     title,
     description,
     source,
@@ -330,30 +382,64 @@ function RecommendationCard({ recommendation, index }) {
 
   return (
     <div
-      className="h1-card flex items-start gap-4 hover:bg-forest-700/50 transition-colors"
-      style={{ animationDelay: `${index * 0.1}s` }}
+      className="results-card flex items-start gap-4 p-4 sm:p-5 animate-fade-up"
+      style={{ animationDelay: `${index * 100}ms` }}
     >
-      <div className={`p-3 rounded-xl ${bgColor} flex-shrink-0`}>
-        <Icon className={`w-6 h-6 ${color}`} />
+      <div className={`p-3 rounded-xl ${iconBg} flex-shrink-0`}>
+        <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${iconColor}`} />
       </div>
-      <div className="flex-1">
-        <div className="flex items-center gap-2 mb-1">
-          <h4 className="text-cream-light font-semibold">{title}</h4>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1 flex-wrap">
+          <h4 className="text-cream-light font-semibold fluid-sm sm:fluid-base">
+            {title}
+          </h4>
           {priority === "critical" && (
             <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs">
               Kritik
             </span>
           )}
         </div>
-        <p className="text-cream-muted text-sm mb-2">{description}</p>
-        <span className="text-cream-muted/60 text-xs">{source}</span>
+        <p className="text-cream-muted fluid-xs sm:fluid-sm mb-2">
+          {description}
+        </p>
+        <span className="text-cream-muted/60 fluid-xs">{source}</span>
       </div>
     </div>
   );
 }
 
+/**
+ * Section Header Component
+ */
+function SectionHeader({
+  icon: Icon,
+  badge,
+  title,
+  subtitle,
+  iconColor = "text-accent-gold",
+}) {
+  return (
+    <div className="text-center mb-10 sm:mb-12 animate-fade-up">
+      {badge && (
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-700/50 border border-cream-dark/20 mb-4">
+          {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
+          <span className="text-cream-muted fluid-xs sm:fluid-sm">{badge}</span>
+        </div>
+      )}
+      <h2 className="font-heading font-bold text-cream-light fluid-2xl sm:fluid-3xl mb-3">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="text-cream-muted fluid-sm sm:fluid-base max-w-xl mx-auto">
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ============================================================================
-// Main Component
+// MAIN COMPONENT
 // ============================================================================
 
 export default function Results() {
@@ -371,7 +457,6 @@ export default function Results() {
       };
     }
 
-    // Geçerli verileri filtrele
     const validData = data.filter(
       (d) =>
         d.ekran_suresi_saat != null &&
@@ -384,17 +469,13 @@ export default function Results() {
 
     const totalParticipants = data.length;
 
-    // Ortalama ekran süresi
     const screenTimes = validData.map((d) => Number(d.ekran_suresi_saat));
     const avgScreenTime = calculateMean(screenTimes);
 
-    // Ortalama dijital obezite (1-5 skala için normalize et)
     const obesityScores = validData.map((d) => Number(d.total_dijital_obezite));
     const avgDigitalObesity = calculateMean(obesityScores);
-    // Madde sayısına göre 1-5 skalaya normalize et (yaklaşık 29 madde)
-    const normalizedObesity = avgDigitalObesity / 29; // Her madde 1-5 arası
+    const normalizedObesity = avgDigitalObesity / 29;
 
-    // Genel korelasyon (Dijital Obezite ↔ Akademik Erteleme)
     const xValues = validData.map((d) => Number(d.total_dijital_obezite));
     const yValues = validData.map((d) => Number(d.total_akademik_erteleme));
     const overallCorrelation = calculatePearsonCorrelation(xValues, yValues);
@@ -402,31 +483,33 @@ export default function Results() {
     return {
       totalParticipants,
       avgScreenTime,
-      avgDigitalObesity: normalizedObesity * 5, // 1-5 skalaya dönüştür
+      avgDigitalObesity: normalizedObesity * 5,
       overallCorrelation,
       screenTimeWarning: avgScreenTime > 4,
     };
   }, [data]);
 
-  // Desteklenen hipotez sayısı
   const supportedCount = hypothesesInfo.filter((h) => h.isSupported).length;
 
+  // Loading State
   if (loading) {
     return (
       <div className="min-h-screen gradient-forest flex items-center justify-center">
         <div className="text-center">
           <div className="w-16 h-16 border-4 border-accent-gold border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-cream-muted">Veriler yükleniyor...</p>
+          <p className="text-cream-muted fluid-base">Veriler yükleniyor...</p>
         </div>
       </div>
     );
   }
 
+  // Error State
   if (error) {
     return (
       <div className="min-h-screen gradient-forest flex items-center justify-center">
         <div className="text-center text-red-400">
-          <p>Hata: {error}</p>
+          <AlertTriangle className="w-12 h-12 mx-auto mb-4" />
+          <p className="fluid-base">Hata: {error}</p>
         </div>
       </div>
     );
@@ -436,131 +519,163 @@ export default function Results() {
     <div className="min-h-screen gradient-forest relative overflow-hidden">
       <Navbar />
 
-      {/* Hero Section with Background */}
-      <section className="relative pt-20 pb-16">
-        {/* Background Image Overlay */}
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: "url('/assets/digital.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-900/80 via-forest-800/90 to-forest-900" />
-
+      {/* ==================== HERO SECTION ==================== */}
+      <section className="hero-section pt-20 sm:pt-24 lg:pt-28">
         <div className="hero-spotlight" />
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
-          {/* Header */}
-          <div className="text-center mb-12 mt-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent-gold/20 border border-accent-gold/30 mb-6">
-              <BarChart3 className="w-4 h-4 text-accent-gold" />
-              <span className="text-accent-gold font-semibold text-sm">
-                Executive Summary
-              </span>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center py-12 sm:py-16 lg:py-20">
+            {/* Left - Text Content */}
+            <div className="text-center lg:text-left animate-fade-up">
+              <p className="hero-subtitle mb-4">
+                <span className="inline-flex items-center gap-2">
+                  <Trophy className="w-4 h-4" />
+                  ARAŞTIRMA SONUÇLARI
+                </span>
+              </p>
+
+              <h1 className="hero-title mb-6">
+                BULGULAR
+                <br />
+                <span className="text-cream-400">& SONUÇLAR</span>
+              </h1>
+
+              <p className="hero-description mb-8 mx-auto lg:mx-0">
+                Dijital obezite ve akademik erteleme arasındaki ilişkiyi ortaya
+                koyan 6 hipotezin kapsamlı analiz özeti. Veriye dayalı içgörüler
+                ve uygulanabilir öneriler.
+              </p>
+
+              {/* Summary Stats */}
+              <div className="flex flex-wrap justify-center lg:justify-start gap-6 sm:gap-8">
+                <div className="text-center lg:text-left">
+                  <p className="stat-number">{supportedCount}/6</p>
+                  <p className="stat-label">Desteklenen Hipotez</p>
+                </div>
+                <div className="text-center lg:text-left">
+                  <p className="stat-number">{metrics.totalParticipants}</p>
+                  <p className="stat-label">Katılımcı</p>
+                </div>
+                <div className="text-center lg:text-left">
+                  <p className="stat-number">
+                    r={metrics.overallCorrelation.toFixed(2)}
+                  </p>
+                  <p className="stat-label">Korelasyon</p>
+                </div>
+              </div>
             </div>
 
-            <h1 className="fluid-4xl font-heading text-cream-light leading-tight mb-4">
-              Araştırma
-              <br />
-              <span className="text-accent-gold">Bulguları</span>
-            </h1>
-
-            <p className="fluid-lg text-cream-muted max-w-2xl mx-auto">
-              Dijital obezite ve akademik erteleme arasındaki ilişkiyi ortaya
-              koyan 6 hipotezin kapsamlı analiz özeti
-            </p>
+            {/* Right - Image */}
+            <div
+              className="flex justify-center lg:justify-end animate-fade-up"
+              style={{ animationDelay: "200ms" }}
+            >
+              <div className="relative">
+                <div className="image-backlight" />
+                <img
+                  src="/assets/result/result.png"
+                  alt="Araştırma Sonuçları"
+                  className="relative z-10 w-[350px] sm:w-[430px] lg:w-[540px] xl:w-[610px] h-auto drop-shadow-2xl animate-float"
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                  }}
+                />
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
 
-          {/* Key Stats - Hero Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard
+      {/* ==================== KEY METRICS SECTION ==================== */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6">
+        <div className="container mx-auto">
+          <SectionHeader
+            icon={BarChart3}
+            badge="Temel Metrikler"
+            title="Önemli İstatistikler"
+            subtitle="Araştırmadan elde edilen anahtar göstergeler"
+          />
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-5xl mx-auto">
+            <HeroStatCard
               icon={Users}
-              label="Katılımcı Sayısı"
+              label="Katılımcı"
               value={metrics.totalParticipants}
               subvalue="Üniversite öğrencisi"
-              color="accent-teal"
+              color="teal"
             />
-            <StatCard
+            <HeroStatCard
               icon={Smartphone}
-              label="Ort. Ekran Süresi"
-              value={`${metrics.avgScreenTime.toFixed(1)} saat`}
+              label="Ekran Süresi"
+              value={`${metrics.avgScreenTime.toFixed(1)}h`}
               subvalue="Günlük ortalama"
-              color="accent-gold"
+              color="gold"
               warning={metrics.screenTimeWarning}
             />
-            <StatCard
+            <HeroStatCard
               icon={Activity}
-              label="Ort. Dijital Obezite"
+              label="Dijital Obezite"
               value={metrics.avgDigitalObesity.toFixed(2)}
               subvalue="5 üzerinden"
-              color="purple-400"
+              color="purple"
             />
-            <StatCard
+            <HeroStatCard
               icon={Link2}
-              label="Genel Korelasyon"
-              value={`r = ${metrics.overallCorrelation.toFixed(2)}`}
+              label="Korelasyon"
+              value={`r=${metrics.overallCorrelation.toFixed(2)}`}
               subvalue="Obezite ↔ Erteleme"
-              color="accent-teal"
+              color="emerald"
             />
           </div>
         </div>
       </section>
 
-      {/* Section 2: Hypothesis Scorecard */}
-      <section className="py-16 px-4 sm:px-6">
+      {/* ==================== HYPOTHESIS RESULTS ==================== */}
+      <section className="py-12 sm:py-20 px-4 sm:px-6">
         <div className="container mx-auto">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-700/50 border border-cream-dark/20 mb-4">
-              <Target className="w-4 h-4 text-accent-gold" />
-              <span className="text-cream-muted text-sm">
-                Hipotez Sonuçları
-              </span>
-            </div>
-            <h2 className="fluid-2xl font-heading text-cream-light mb-4">
-              Hipotez Kartları
-            </h2>
-            <p className="text-cream-muted max-w-xl mx-auto">
-              Her bir hipotezin test sonucu ve ana bulgusu
-            </p>
-            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30">
+          <SectionHeader
+            icon={Target}
+            badge="Hipotez Sonuçları"
+            title="Hipotez Kartları"
+            subtitle="Her bir hipotezin test sonucu ve ana bulgusu"
+          />
+
+          {/* Support Badge */}
+          <div className="text-center mb-8 sm:mb-10">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30">
               <CheckCircle2 className="w-4 h-4 text-green-400" />
-              <span className="text-green-400 font-medium">
+              <span className="text-green-400 font-medium fluid-sm">
                 {supportedCount}/6 Hipotez Destekleniyor
               </span>
             </div>
           </div>
 
-          {/* Hypothesis Grid - 2x3 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {hypothesesInfo.map((hypothesis) => (
-              <HypothesisCard key={hypothesis.id} hypothesis={hypothesis} />
+          {/* Hypothesis Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {hypothesesInfo.map((hypothesis, index) => (
+              <HypothesisResultCard
+                key={hypothesis.id}
+                hypothesis={hypothesis}
+                index={index}
+              />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Section 3: Action Plan / Recommendations */}
-      <section className="py-16 px-4 sm:px-6 bg-forest-800/30">
+      {/* ==================== RECOMMENDATIONS ==================== */}
+      <section className="py-12 sm:py-20 px-4 sm:px-6 bg-forest-800/30">
         <div className="container mx-auto">
-          {/* Section Header */}
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent-teal/20 border border-accent-teal/30 mb-4">
-              <Lightbulb className="w-4 h-4 text-accent-teal" />
-              <span className="text-accent-teal text-sm">Dijital Diyet</span>
-            </div>
-            <h2 className="fluid-2xl font-heading text-cream-light mb-4">
-              Veriye Dayalı Öneriler
-            </h2>
-            <p className="text-cream-muted max-w-xl mx-auto">
-              Araştırma bulgularına göre uygulanabilir aksiyon planı
-            </p>
-          </div>
+          <SectionHeader
+            icon={Lightbulb}
+            badge="Dijital Diyet"
+            title="Veriye Dayalı Öneriler"
+            subtitle="Araştırma bulgularına göre uygulanabilir aksiyon planı"
+            iconColor="text-accent-teal"
+          />
 
           {/* Recommendations Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
             {recommendations.map((rec, index) => (
               <RecommendationCard
                 key={rec.title}
@@ -570,18 +685,21 @@ export default function Results() {
             ))}
           </div>
 
-          {/* Warning Banner */}
-          <div className="mt-12 max-w-3xl mx-auto">
-            <div className="h1-card bg-gradient-to-r from-amber-500/10 to-red-500/10 border border-amber-500/30">
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/20">
+          {/* Critical Finding Banner */}
+          <div
+            className="mt-10 sm:mt-12 max-w-3xl mx-auto animate-fade-up"
+            style={{ animationDelay: "400ms" }}
+          >
+            <div className="results-card bg-gradient-to-r from-amber-500/10 to-red-500/10 border border-amber-500/30 p-5 sm:p-6">
+              <div className="flex flex-col sm:flex-row items-start gap-4">
+                <div className="p-3 rounded-xl bg-amber-500/20 flex-shrink-0">
                   <AlertTriangle className="w-6 h-6 text-amber-400" />
                 </div>
                 <div>
-                  <h4 className="text-cream-light font-semibold mb-2">
+                  <h4 className="text-cream-light font-semibold fluid-base sm:fluid-lg mb-2">
                     Kritik Bulgu
                   </h4>
-                  <p className="text-cream-muted text-sm leading-relaxed">
+                  <p className="text-cream-muted fluid-sm leading-relaxed">
                     Günlük ekran süresi{" "}
                     <strong className="text-amber-400">4 saati</strong>{" "}
                     aştığında, akademik erteleme davranışı önemli ölçüde
@@ -595,36 +713,33 @@ export default function Results() {
         </div>
       </section>
 
-      {/* Section 4: Export/Download */}
-      <section className="py-16 px-4 sm:px-6">
+      {/* ==================== DOWNLOAD SECTION ==================== */}
+      <section className="py-12 sm:py-20 px-4 sm:px-6">
         <div className="container mx-auto">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="h1-card bg-gradient-to-br from-forest-700/50 to-forest-800/50">
+          <div className="max-w-2xl mx-auto">
+            <div className="hypothesis-cta animate-fade-up">
               <div className="p-4 rounded-2xl bg-accent-gold/20 w-fit mx-auto mb-6">
-                <BookOpen className="w-10 h-10 text-accent-gold" />
+                <FileText className="w-10 h-10 text-accent-gold" />
               </div>
 
-              <h2 className="fluid-xl font-heading text-cream-light mb-4">
+              <h2 className="font-heading font-bold text-cream-light fluid-xl sm:fluid-2xl mb-4">
                 Raporu İndir
               </h2>
 
-              <p className="text-cream-muted mb-8">
+              <p className="text-cream-muted fluid-sm sm:fluid-base mb-8 max-w-lg mx-auto">
                 Tüm bulguları içeren detaylı raporu PDF formatında indirin.
                 Akademik çalışmalarınızda kaynak olarak kullanabilirsiniz.
               </p>
 
               <button
-                onClick={() => {
-                  // TODO: Gerçek PDF indirme fonksiyonu eklenecek
-                  alert("PDF indirme özelliği yakında eklenecek!");
-                }}
+                onClick={() => alert("PDF indirme özelliği yakında eklenecek!")}
                 className="btn-primary inline-flex items-center gap-2"
               >
                 <Download size={18} />
                 Raporu İndir (PDF)
               </button>
 
-              <p className="text-cream-muted/60 text-xs mt-6">
+              <p className="text-cream-muted/60 fluid-xs mt-6">
                 Son güncelleme: Aralık 2025
               </p>
             </div>
@@ -632,8 +747,8 @@ export default function Results() {
         </div>
       </section>
 
-      {/* CTA - Back to Hypotheses */}
-      <section className="py-12 px-4 sm:px-6 border-t border-cream-dark/20">
+      {/* ==================== CTA SECTION ==================== */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 border-t border-cream-dark/20">
         <div className="container mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
@@ -643,6 +758,13 @@ export default function Results() {
               <Brain size={18} />
               Hipotezleri İncele
             </Link>
+            <Link
+              to="/findings"
+              className="btn-outline inline-flex items-center gap-2"
+            >
+              <BarChart3 size={18} />
+              Bulgular
+            </Link>
             <Link to="/" className="btn-primary inline-flex items-center gap-2">
               Ana Sayfa
               <ArrowRight size={18} />
@@ -650,6 +772,11 @@ export default function Results() {
           </div>
         </div>
       </section>
+
+      {/* Ellipse Shadow */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+        <div className="ellipse-shadow" />
+      </div>
     </div>
   );
 }

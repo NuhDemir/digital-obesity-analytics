@@ -6,11 +6,17 @@
 import mongoose from "mongoose";
 
 let cachedConnection = null;
+let connectionPromise = null;
 
 export async function connectDB() {
-  // Eğer zaten bağlantı varsa kullan
+  // Eğer zaten bağlı ise mevcut bağlantıyı döndür
   if (cachedConnection && mongoose.connection.readyState === 1) {
     return cachedConnection;
+  }
+
+  // Bağlantı devam ediyorsa bekle
+  if (connectionPromise) {
+    return connectionPromise;
   }
 
   // Yeni bağlantı oluştur
@@ -19,14 +25,19 @@ export async function connectDB() {
   }
 
   try {
-    cachedConnection = await mongoose.connect(process.env.MONGODB_URI, {
-      bufferCommands: false,
-      maxPoolSize: 1, // Serverless için minimum pool
+    // Promise'i kaydet ki parallel istekler beklesin
+    connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
+      bufferCommands: true, // Bağlantı hazır olana kadar komutları buffer'la
+      maxPoolSize: 5, // Serverless için uygun pool
     });
 
-    console.log("MongoDB connected successfully");
+    cachedConnection = await connectionPromise;
+    connectionPromise = null;
+
+    console.log("MongoDB connected successfully to:", mongoose.connection.name);
     return cachedConnection;
   } catch (error) {
+    connectionPromise = null;
     console.error("MongoDB connection error:", error);
     throw error;
   }

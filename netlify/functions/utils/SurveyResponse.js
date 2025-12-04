@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 /**
  * Anket Yanıtı Şeması
  * Google Forms'dan gelen tüm yanıtları saklayan model
+ * Collection adı: surveyresponses (sync-sheets.js ile uyumlu)
  */
 const SurveyResponseSchema = new mongoose.Schema(
   {
@@ -154,8 +155,9 @@ SurveyResponseSchema.set("toJSON", { virtuals: true });
 SurveyResponseSchema.set("toObject", { virtuals: true });
 
 // Eğer model zaten tanımlıysa onu kullan, değilse oluştur
+// Collection adı açıkça "surveyresponses" olarak belirtiliyor
 const SurveyResponse =
   mongoose.models.SurveyResponse ||
-  mongoose.model("SurveyResponse", SurveyResponseSchema);
+  mongoose.model("SurveyResponse", SurveyResponseSchema, "surveyresponses");
 
 export default SurveyResponse;
