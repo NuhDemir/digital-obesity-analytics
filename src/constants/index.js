@@ -1,0 +1,41 @@
+// CSV dosya yolu
+export const CSV_FILE =
+  "/Dijital Alışkanlıklar ve Akademik Yaşam Araştırması  (Yanıtlar).csv";
+
+// Renk paletleri
+export const CHART_COLORS = {
+  primary: [
+    "rgba(139, 92, 246, 0.8)", // violet
+    "rgba(59, 130, 246, 0.8)", // blue
+    "rgba(16, 185, 129, 0.8)", // emerald
+    "rgba(245, 158, 11, 0.8)", // amber
+    "rgba(239, 68, 68, 0.8)", // red
+  ],
+  border: [
+    "rgba(139, 92, 246, 1)",
+    "rgba(59, 130, 246, 1)",
+    "rgba(16, 185, 129, 1)",
+    "rgba(245, 158, 11, 1)",
+    "rgba(239, 68, 68, 1)",
+  ],
+};
+
+// Stat Card varyantları
+export const STAT_VARIANTS = {
+  default: {
+    card: "from-violet-500/10 to-purple-500/10 border-violet-200 dark:border-violet-800",
+    icon: "bg-violet-100 text-violet-600 dark:bg-violet-900 dark:text-violet-400",
+  },
+  success: {
+    card: "from-emerald-500/10 to-green-500/10 border-emerald-200 dark:border-emerald-800",
+    icon: "bg-emerald-100 text-emerald-600 dark:bg-emerald-900 dark:text-emerald-400",
+  },
+  warning: {
+    card: "from-amber-500/10 to-orange-500/10 border-amber-200 dark:border-amber-800",
+    icon: "bg-amber-100 text-amber-600 dark:bg-amber-900 dark:text-amber-400",
+  },
+  danger: {
+    card: "from-red-500/10 to-pink-500/10 border-red-200 dark:border-red-800",
+    icon: "bg-red-100 text-red-600 dark:bg-red-900 dark:text-red-400",
+  },
+};
