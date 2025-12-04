@@ -7,6 +7,7 @@ import Hypotheses from "./pages/Hypotheses";
 import Results from "./pages/Results";
 import About from "./pages/About";
 import H1Page from "./pages/H1Page";
+import H2Page from "./pages/H2Page";
 
 /**
  * Digital Obesity Analytics
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/hypotheses" element={<Hypotheses />} />
         <Route path="/hypotheses/h1" element={<H1Page />} />
+        <Route path="/hypotheses/h2" element={<H2Page />} />
         <Route path="/results" element={<Results />} />
         <Route path="/about" element={<About />} />
       </Routes>
