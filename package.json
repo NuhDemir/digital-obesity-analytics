@@ -6,8 +6,6 @@
   "scripts": {
     "dev": "vite",
     "dev:netlify": "netlify dev",
-    "server": "node server/index.js",
-    "import": "node server/scripts/importCSV.js",
     "build": "vite build",
     "preview": "vite preview"
   },

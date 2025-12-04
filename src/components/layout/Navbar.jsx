@@ -4,8 +4,11 @@ import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { path: "/", label: "Anasayfa" },
+  { path: "/findings", label: "Bulgular" },
   { path: "/hypotheses", label: "Hipotezler" },
   { path: "/results", label: "Sonuçlar" },
+  { path: "/scale", label: "Ölçekler" },
+  { path: "/survey", label: "Ankete Katıl" },
   { path: "/about", label: "Hakkımızda" },
 ];
 

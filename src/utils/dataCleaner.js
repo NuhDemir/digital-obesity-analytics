@@ -681,6 +681,74 @@ export function cleanData(rawData) {
     const subDimensions = calculateDigitalObesitySubDimensions(cleanedRow);
     Object.assign(cleanedRow, subDimensions);
 
+    // -------------------------------------------------------------------------
+    // ADIM 7: UYKU KALİTESİ SKORU (H4 Mediation için)
+    // -------------------------------------------------------------------------
+    // sleep_score: psqi_genel_kalite değerini kullanır
+    // Yüksek skor = Kötü uyku (Dijital Obezite mantığıyla uyumlu)
+    // "Çok iyi" -> 1, "Oldukça iyi" -> 2, "Oldukça kötü" -> 3, "Çok kötü" -> 4
+    const sleepQuality = cleanedRow.psqi_genel_kalite;
+    if (sleepQuality != null && !isNaN(sleepQuality)) {
+      cleanedRow.sleep_score = sleepQuality; // Zaten mapSleepQuality ile dönüştürülmüş
+    } else {
+      cleanedRow.sleep_score = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // ADIM 8: EKRAN SÜRESİ GRUPLAMA VE POLYNOMIAL TERM (H5 için)
+    // -------------------------------------------------------------------------
+    const screenTime = cleanedRow.ekran_suresi_saat;
+    if (screenTime != null && !isNaN(screenTime)) {
+      // Screen time binning
+      if (screenTime < 2) {
+        cleanedRow.screen_time_group = "0-2 Saat";
+        cleanedRow.screen_time_group_order = 1;
+      } else if (screenTime < 4) {
+        cleanedRow.screen_time_group = "2-4 Saat";
+        cleanedRow.screen_time_group_order = 2;
+      } else if (screenTime < 6) {
+        cleanedRow.screen_time_group = "4-6 Saat";
+        cleanedRow.screen_time_group_order = 3;
+      } else {
+        cleanedRow.screen_time_group = "6+ Saat";
+        cleanedRow.screen_time_group_order = 4;
+      }
+      // Polynomial term for quadratic regression
+      cleanedRow.screen_time_squared = screenTime * screenTime;
+    } else {
+      cleanedRow.screen_time_group = null;
+      cleanedRow.screen_time_group_order = null;
+      cleanedRow.screen_time_squared = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // ADIM 9: FoMO SKORU VE GRUPLAMA (H6 Moderation için)
+    // -------------------------------------------------------------------------
+    // FoMO Proxy Skoru: Kaçırma korkusu ve sürekli kontrol davranışını ölçen maddeler
+    // do_11: "Başka insanların sosyal medyada neler yaptığını merak ederim."
+    // do_15: "Günlük aktiviteleri yerine getirmek için dijital medya kullanımını ertelerim."
+    // do_17: "Dijital medyada vakit geçirmek için daha az uyuyabilirim."
+    const fomoItems = [cleanedRow.do_11, cleanedRow.do_15, cleanedRow.do_17];
+    const validFomoItems = fomoItems.filter(
+      (v) => v != null && !isNaN(v) && typeof v === "number"
+    );
+
+    if (validFomoItems.length >= 2) {
+      // En az 2 madde geçerliyse hesapla
+      const fomoSum = validFomoItems.reduce((sum, v) => sum + v, 0);
+      cleanedRow.fomo_score = fomoSum / validFomoItems.length;
+
+      // FoMO Gruplama: > 3.5 = Yüksek FoMO (Kaygılı), <= 3.5 = Düşük FoMO (Rahat)
+      if (cleanedRow.fomo_score > 3.5) {
+        cleanedRow.fomo_group = "Yüksek FoMO (Kaygılı)";
+      } else {
+        cleanedRow.fomo_group = "Düşük FoMO (Rahat)";
+      }
+    } else {
+      cleanedRow.fomo_score = null;
+      cleanedRow.fomo_group = null;
+    }
+
     cleanedData.push(cleanedRow);
   }
 

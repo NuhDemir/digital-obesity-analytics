@@ -44,6 +44,11 @@
   to = "/.netlify/functions/health"
   status = 200
 
+[[redirects]]
+  from = "/api/sync-sheets"
+  to = "/.netlify/functions/sync-sheets"
+  status = 200
+
 # SPA fallback
 [[redirects]]
   from = "/*"
