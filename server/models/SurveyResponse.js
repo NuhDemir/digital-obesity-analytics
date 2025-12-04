@@ -19,7 +19,7 @@ const SurveyResponseSchema = new mongoose.Schema(
     },
     yas: {
       type: Number,
-      min: 18,
+      min: 16,
       max: 100,
     },
     sinif: {
@@ -40,7 +40,7 @@ const SurveyResponseSchema = new mongoose.Schema(
       max: 24,
     },
 
-    // Dijital Obezite Ölçeği (29 madde)
+    // Dijital Obezite Ölçeği (33 madde)
     // Her madde 1-5 arası Likert değer alır
     do_1: { type: Number, min: 1, max: 5 },
     do_2: { type: Number, min: 1, max: 5 },
@@ -71,8 +71,12 @@ const SurveyResponseSchema = new mongoose.Schema(
     do_27: { type: Number, min: 1, max: 5 },
     do_28: { type: Number, min: 1, max: 5 },
     do_29: { type: Number, min: 1, max: 5 },
+    do_30: { type: Number, min: 1, max: 5 },
+    do_31: { type: Number, min: 1, max: 5 },
+    do_32: { type: Number, min: 1, max: 5 },
+    do_33: { type: Number, min: 1, max: 5 },
 
-    // Akademik Erteleme Ölçeği (12 madde)
+    // Akademik Erteleme Ölçeği (19 madde)
     ae_1: { type: Number, min: 1, max: 5 },
     ae_2: { type: Number, min: 1, max: 5 },
     ae_3: { type: Number, min: 1, max: 5 },
@@ -85,17 +89,33 @@ const SurveyResponseSchema = new mongoose.Schema(
     ae_10: { type: Number, min: 1, max: 5 },
     ae_11: { type: Number, min: 1, max: 5 },
     ae_12: { type: Number, min: 1, max: 5 },
+    ae_13: { type: Number, min: 1, max: 5 },
+    ae_14: { type: Number, min: 1, max: 5 },
+    ae_15: { type: Number, min: 1, max: 5 },
+    ae_16: { type: Number, min: 1, max: 5 },
+    ae_17: { type: Number, min: 1, max: 5 },
+    ae_18: { type: Number, min: 1, max: 5 },
+    ae_19: { type: Number, min: 1, max: 5 },
+
+    // Uyku Verileri
+    uyku_yatis: { type: String }, // Saat formatı
+    uyku_dalma_suresi: { type: Number }, // Dakika
+    uyku_kalkis: { type: String }, // Saat formatı
+    uyku_suresi: { type: Number }, // Saat
+    uyku_kalitesi: { type: Number, min: 1, max: 4 }, // 1: Çok kötü, 2: Oldukça kötü, 3: Oldukça iyi, 4: Çok iyi
 
     // Hesaplanmış Toplam Skorlar
     total_dijital_obezite: {
       type: Number,
-      min: 29,
-      max: 145, // 29 madde * 5 puan
+    },
+    do_ortalama: {
+      type: Number,
     },
     total_akademik_erteleme: {
       type: Number,
-      min: 12,
-      max: 60, // 12 madde * 5 puan
+    },
+    ae_ortalama: {
+      type: Number,
     },
 
     // Dikkat Kontrolü
@@ -117,13 +137,12 @@ const SurveyResponseSchema = new mongoose.Schema(
 );
 
 // Cinsiyet label'ı otomatik set eden middleware
-SurveyResponseSchema.pre("save", function (next) {
+SurveyResponseSchema.pre("save", async function () {
   if (this.cinsiyet === 1) {
     this.cinsiyet_label = "Kadın";
   } else if (this.cinsiyet === 2) {
     this.cinsiyet_label = "Erkek";
   }
-  next();
 });
 
 // Virtual: Dijital Obezite Ortalaması
