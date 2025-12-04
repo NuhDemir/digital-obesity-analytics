@@ -155,9 +155,9 @@ SurveyResponseSchema.set("toJSON", { virtuals: true });
 SurveyResponseSchema.set("toObject", { virtuals: true });
 
 // Eğer model zaten tanımlıysa onu kullan, değilse oluştur
-// Collection adı açıkça "surveyresponses" olarak belirtiliyor
+// Collection adı açıkça "survey_responses" olarak belirtiliyor
 const SurveyResponse =
   mongoose.models.SurveyResponse ||
-  mongoose.model("SurveyResponse", SurveyResponseSchema, "surveyresponses");
+  mongoose.model("SurveyResponse", SurveyResponseSchema, "survey_responses");
 
 export default SurveyResponse;

@@ -327,8 +327,19 @@ export async function handler(event) {
   try {
     console.log("🔄 Google Sheets sync başlatılıyor...");
 
-    // Google Sheets'ten veri çek
-    const response = await fetch(SHEETS_CSV_URL);
+    // Google Sheets'ten veri çek - 30 saniye timeout ile
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    const response = await fetch(SHEETS_CSV_URL, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+    });
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
       throw new Error(`Google Sheets hatası: ${response.status}`);
     }
@@ -386,25 +397,22 @@ export async function handler(event) {
     // MongoDB'ye bağlan
     const client = await connectToDatabase();
     const db = client.db("digital_obesity");
-    const collection = db.collection("surveyresponses");
+    const collection = db.collection("survey_responses");
 
     // Önce mevcut verileri sil
     await collection.deleteMany({});
 
-    let insertedCount = 0;
     let skippedAttention = 0;
     let skippedInvalid = 0;
+    const docsToInsert = [];
 
     for (const record of records) {
-      // Dikkat kontrolü - Metin veya sayı olabilir
+      // Dikkat kontrolü - Artık filtre olarak kullanmıyoruz, sadece logluyoruz
       let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
       if (dikkatKontrolu === null) {
         dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
       }
-      if (dikkatKontrolu !== 4) {
-        skippedAttention++;
-        continue;
-      }
+      const dikkatKontroluGecti = dikkatKontrolu === 4;
 
       // Cinsiyet
       const cinsiyet = parseCinsiyet(record["Cinsiyet"]);
@@ -490,13 +498,21 @@ export async function handler(event) {
       }
 
       // Dikkat kontrolü ve tarih damgaları
-      doc.dikkat_kontrolu_gecti = true;
+      doc.dikkat_kontrolu_gecti = dikkatKontroluGecti;
       doc.importedAt = new Date();
       doc.createdAt = new Date();
       doc.updatedAt = new Date();
 
-      await collection.insertOne(doc);
-      insertedCount++;
+      docsToInsert.push(doc);
+    }
+
+    // Bulk insert - tek seferde tüm dokümanları ekle
+    let insertedCount = 0;
+    if (docsToInsert.length > 0) {
+      const result = await collection.insertMany(docsToInsert, {
+        ordered: false,
+      });
+      insertedCount = result.insertedCount;
     }
 
     const totalCount = await collection.countDocuments();

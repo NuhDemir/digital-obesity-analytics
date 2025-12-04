@@ -13,6 +13,10 @@
   node_bundler = "esbuild"
   external_node_modules = ["mongoose"]
 
+# sync-sheets fonksiyonu için extended timeout (26 saniye max for free tier)
+[functions."sync-sheets"]
+  timeout = 26
+
 # API yönlendirmeleri
 [[redirects]]
   from = "/api/responses"
