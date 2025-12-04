@@ -47,29 +47,119 @@ const DEMOGRAPHIC_MAPPING = {
   "Genel Not Ortalaması(AGNO)": "GNO",
 };
 
-function parseCSVLine(line) {
-  const result = [];
-  let current = "";
+// ============================================================================
+// GDPR/KVKK - PII ALANLARI (Kişisel Veri - Atlanacaklar)
+// ============================================================================
+const PII_PATTERNS = [
+  /zaman damgası/i,
+  /timestamp/i,
+  /ad\s*soyad/i,
+  /e-posta/i,
+  /email/i,
+  /gönüllü olarak katıldığımı/i,
+  /onay/i,
+];
+
+function isPIIColumn(header) {
+  return PII_PATTERNS.some((pattern) => pattern.test(header));
+}
+
+// ============================================================================
+// LİKERT METİN -> SAYI DÖNÜŞÜMÜ
+// ============================================================================
+const LIKERT_TEXT_MAP = {
+  "kesinlikle katılmıyorum": 1,
+  katılmıyorum: 2,
+  kararsızım: 3,
+  katılıyorum: 4,
+  "kesinlikle katılıyorum": 5,
+};
+
+function parseLikertText(value) {
+  if (!value) return null;
+  const str = String(value).trim();
+
+  // Zaten sayı mı?
+  const num = parseInt(str);
+  if (!isNaN(num) && num >= 1 && num <= 5) return num;
+
+  // Metin ise dönüştür
+  const normalized = str.toLowerCase().trim();
+  for (const [text, val] of Object.entries(LIKERT_TEXT_MAP)) {
+    if (normalized.includes(text) || normalized === text) {
+      return val;
+    }
+  }
+  return null;
+}
+
+// ============================================================================
+// TERS KODLAMA (Reverse Coding) - NewValue = 6 - OldValue
+// ============================================================================
+// Dijital Obezite ters maddeler (soru içeriğine göre index)
+// Dijital Obezite ters maddeler (1-indexed, dikkat kontrolü dahil sayımda)
+// 18: "günlük hayattan uzaklaştırmadan kullanılmalıdır"
+// 19: "vakit geçirmediğimde mutlu hissederim"
+// 23: "erişemezsem huzursuz hissetmem" (24 - dikkat kontrolü hariç)
+// 24: "şarjı bittiğinde endişelenmem" (25 - dikkat kontrolü hariç)
+// 27: "boş vaktimi... geçirmekten hoşlanmam" (28 - dikkat kontrolü hariç)
+// 30: "giderek daha az içerik tüketiyorum" (31 - dikkat kontrolü hariç)
+const DO_REVERSE_ITEMS = [18, 19, 23, 24, 27, 30];
+
+// Akademik Erteleme ters madde (1-indexed)
+// 19: "önceden planlarım"
+const AE_REVERSE_ITEMS = [19];
+
+function applyReverseCoding(value) {
+  if (value === null || value === undefined) return null;
+  return 6 - value; // 5->1, 4->2, 3->3, 2->4, 1->5
+}
+
+// Multiline CSV desteği ile tam CSV parse
+function parseCSV(csvText) {
+  const rows = [];
+  let currentRow = [];
+  let currentCell = "";
   let inQuotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
+  for (let i = 0; i < csvText.length; i++) {
+    const char = csvText[i];
+    const nextChar = csvText[i + 1];
+
     if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
+      if (inQuotes && nextChar === '"') {
+        currentCell += '"';
         i++;
       } else {
         inQuotes = !inQuotes;
       }
     } else if (char === "," && !inQuotes) {
-      result.push(current.trim().replace(/^"|"$/g, ""));
-      current = "";
-    } else {
-      current += char;
+      currentRow.push(currentCell.trim());
+      currentCell = "";
+    } else if (
+      (char === "\n" || (char === "\r" && nextChar === "\n")) &&
+      !inQuotes
+    ) {
+      currentRow.push(currentCell.trim());
+      if (currentRow.some((cell) => cell !== "")) {
+        rows.push(currentRow);
+      }
+      currentRow = [];
+      currentCell = "";
+      if (char === "\r") i++;
+    } else if (char !== "\r") {
+      currentCell += char;
     }
   }
-  result.push(current.trim().replace(/^"|"$/g, ""));
-  return result;
+
+  if (currentCell || currentRow.length > 0) {
+    currentRow.push(currentCell.trim());
+    if (currentRow.some((cell) => cell !== "")) {
+      rows.push(currentRow);
+    }
+  }
+
+  return rows;
 }
 
 function toNumber(value) {
@@ -95,19 +185,25 @@ function parseEkranSuresi(value) {
   return toNumber(str);
 }
 
+// ============================================================================
+// UYKU KALİTESİ (PSQI) - Yüksek Puan = Kötü Uyku
+// ============================================================================
 function parseUykuKalitesi(value) {
   if (!value) return null;
   const str = String(value).trim().toLowerCase();
+
+  // PSQI Skorlaması: Çok İyi = 1 (en iyi), Çok Kötü = 4 (en kötü)
   const mapping = {
-    "çok kötü": 1,
-    "cok kotu": 1,
-    "oldukça kötü": 2,
-    "oldukca kotu": 2,
-    "oldukça iyi": 3,
-    "oldukca iyi": 3,
-    "çok iyi": 4,
-    "cok iyi": 4,
+    "çok iyi": 1,
+    "cok iyi": 1,
+    "oldukça iyi": 2,
+    "oldukca iyi": 2,
+    "oldukça kötü": 3,
+    "oldukca kotu": 3,
+    "çok kötü": 4,
+    "cok kotu": 4,
   };
+
   for (const [key, val] of Object.entries(mapping)) {
     if (str.includes(key)) return val;
   }
@@ -152,6 +248,11 @@ function detectColumnType(header) {
   if (!header) return { type: "unknown", field: null };
   const h = header.trim();
 
+  // GDPR/KVKK - PII alanlarını atla
+  if (isPIIColumn(h)) {
+    return { type: "skip", field: null };
+  }
+
   if (DEMOGRAPHIC_MAPPING[h]) {
     return { type: "demographic", field: DEMOGRAPHIC_MAPPING[h] };
   }
@@ -159,7 +260,14 @@ function detectColumnType(header) {
     return { type: "screen_time", field: "Ekran_Suresi" };
   }
   if (h.includes("Dijital Obezite Ölçeği")) {
-    if (h.includes('"4"') || h.includes('""4""') || h.includes("'4'")) {
+    // Dikkat kontrolü sorusu
+    if (
+      h.includes('"4"') ||
+      h.includes('""4""') ||
+      h.includes("'4'") ||
+      (h.toLowerCase().includes("katılıyorum") &&
+        h.toLowerCase().includes("işaretleyiniz"))
+    ) {
       return { type: "attention_check", field: "Dikkat_Kontrolu" };
     }
     return { type: "digital_obesity", field: null };
@@ -167,19 +275,24 @@ function detectColumnType(header) {
   if (h.includes("Sorumsuzluk Ölçeği")) {
     return { type: "academic_procrastination", field: null };
   }
+
+  // Uyku soruları
+  if (h.includes("ne zaman yattınız")) {
+    return { type: "sleep", field: "Uyku_Yatis" };
+  }
+  if (h.includes("uykuya dalmanız")) {
+    return { type: "sleep", field: "Uyku_Dalma_Suresi" };
+  }
+  if (h.includes("ne zaman kalktınız")) {
+    return { type: "sleep", field: "Uyku_Kalkis" };
+  }
   if (h.includes("kaç saat gerçekten uyudunuz")) {
     return { type: "sleep", field: "Uyku_Suresi" };
   }
   if (h.includes("uyku kalitenizi")) {
     return { type: "sleep", field: "Uyku_Kalitesi" };
   }
-  if (h.includes("E-posta") || h.includes("email")) {
-    return { type: "skip", field: null };
-  }
-  if (h.includes("Zaman damgası") || h.includes("Timestamp")) {
-    return { type: "timestamp", field: "timestamp" };
-  }
-  return { type: "unknown", field: h };
+  return { type: "unknown", field: null }; // Bilinmeyen alanları kaydetme
 }
 
 // ============================================================================
@@ -221,9 +334,11 @@ export async function handler(event) {
     }
 
     const csvText = await response.text();
-    const lines = csvText.split("\n").filter((line) => line.trim());
 
-    if (lines.length < 2) {
+    // Multiline CSV parse
+    const rows = parseCSV(csvText);
+
+    if (rows.length < 2) {
       return {
         statusCode: 400,
         headers,
@@ -232,12 +347,12 @@ export async function handler(event) {
     }
 
     // Header analizi
-    const headerLine = parseCSVLine(lines[0]);
+    const headerRow = rows[0];
     const columnInfo = [];
     let doIndex = 1;
     let aeIndex = 1;
 
-    for (const header of headerLine) {
+    for (const header of headerRow) {
       const detected = detectColumnType(header);
       if (detected.type === "digital_obesity") {
         detected.field = `DO_${doIndex}`;
@@ -254,8 +369,8 @@ export async function handler(event) {
 
     // Verileri parse et
     const records = [];
-    for (let i = 1; i < lines.length; i++) {
-      const values = parseCSVLine(lines[i]);
+    for (let i = 1; i < rows.length; i++) {
+      const values = rows[i];
       const record = {};
       for (let j = 0; j < columnInfo.length; j++) {
         const col = columnInfo[j];
@@ -270,7 +385,7 @@ export async function handler(event) {
 
     // MongoDB'ye bağlan
     const client = await connectToDatabase();
-    const db = client.db();
+    const db = client.db("digital_obesity");
     const collection = db.collection("surveyresponses");
 
     // Önce mevcut verileri sil
@@ -281,8 +396,11 @@ export async function handler(event) {
     let skippedInvalid = 0;
 
     for (const record of records) {
-      // Dikkat kontrolü
-      const dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
+      // Dikkat kontrolü - Metin veya sayı olabilir
+      let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
+      if (dikkatKontrolu === null) {
+        dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
+      }
       if (dikkatKontrolu !== 4) {
         skippedAttention++;
         continue;
@@ -296,26 +414,31 @@ export async function handler(event) {
       }
 
       const doc = {
-        dikkat_kontrolu_gecti: true,
         cinsiyet: cinsiyet.num,
         cinsiyet_label: cinsiyet.label,
         yas: toNumber(record["Yas"]),
         sinif: parseSinif(record["Sinif"]),
         gno: toNumber(record["GNO"]),
         ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
-        createdAt: new Date(),
       };
 
-      if (record["timestamp"]) {
-        doc.timestamp = record["timestamp"];
-      }
-
-      // Dijital Obezite
+      // Dijital Obezite - TERS KODLAMA DAHİL
+      // NOT: Dikkat kontrolü sorusu (DO_7 civarında) atlanıyor
       let doTotal = 0;
       let doValidCount = 0;
       for (let i = 1; i <= doCount; i++) {
-        const val = parseLikert(record[`DO_${i}`]);
+        // Dikkat kontrolü maddesini atla (7. soru)
+        if (i === 7) continue;
+
+        let val = parseLikert(record[`DO_${i}`]);
+        if (val === null) {
+          val = parseLikertText(record[`DO_${i}`]);
+        }
         if (val !== null) {
+          // Ters kodlama uygula (NewValue = 6 - OldValue)
+          if (DO_REVERSE_ITEMS.includes(i)) {
+            val = applyReverseCoding(val);
+          }
           doc[`do_${i}`] = val;
           doTotal += val;
           doValidCount++;
@@ -323,16 +446,22 @@ export async function handler(event) {
       }
       if (doValidCount > 0) {
         doc.total_dijital_obezite = doTotal;
-        doc.avg_dijital_obezite =
-          Math.round((doTotal / doValidCount) * 100) / 100;
+        doc.do_ortalama = Math.round((doTotal / doValidCount) * 100) / 100;
       }
 
-      // Akademik Erteleme
+      // Akademik Erteleme - TERS KODLAMA DAHİL
       let aeTotal = 0;
       let aeValidCount = 0;
       for (let i = 1; i <= aeCount; i++) {
-        const val = parseLikert(record[`AE_${i}`]);
+        let val = parseLikert(record[`AE_${i}`]);
+        if (val === null) {
+          val = parseLikertText(record[`AE_${i}`]);
+        }
         if (val !== null) {
+          // Ters kodlama uygula (NewValue = 6 - OldValue)
+          if (AE_REVERSE_ITEMS.includes(i)) {
+            val = applyReverseCoding(val);
+          }
           doc[`ae_${i}`] = val;
           aeTotal += val;
           aeValidCount++;
@@ -340,17 +469,31 @@ export async function handler(event) {
       }
       if (aeValidCount > 0) {
         doc.total_akademik_erteleme = aeTotal;
-        doc.avg_akademik_erteleme =
-          Math.round((aeTotal / aeValidCount) * 100) / 100;
+        doc.ae_ortalama = Math.round((aeTotal / aeValidCount) * 100) / 100;
       }
 
-      // Uyku
+      // Uyku verileri
+      if (record["Uyku_Yatis"]) {
+        doc.uyku_yatis = record["Uyku_Yatis"];
+      }
+      if (record["Uyku_Dalma_Suresi"]) {
+        doc.uyku_dalma_suresi = toNumber(record["Uyku_Dalma_Suresi"]);
+      }
+      if (record["Uyku_Kalkis"]) {
+        doc.uyku_kalkis = record["Uyku_Kalkis"];
+      }
       if (record["Uyku_Suresi"]) {
         doc.uyku_suresi = toNumber(record["Uyku_Suresi"]);
       }
       if (record["Uyku_Kalitesi"]) {
         doc.uyku_kalitesi = parseUykuKalitesi(record["Uyku_Kalitesi"]);
       }
+
+      // Dikkat kontrolü ve tarih damgaları
+      doc.dikkat_kontrolu_gecti = true;
+      doc.importedAt = new Date();
+      doc.createdAt = new Date();
+      doc.updatedAt = new Date();
 
       await collection.insertOne(doc);
       insertedCount++;

@@ -618,6 +618,43 @@
     );
   }
 
+  /* Image backlight used behind hero illustration */
+  .image-backlight {
+    position: absolute;
+    right: 3.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 420px;
+    height: 420px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 35% 40%,
+      rgba(255, 245, 230, 0.18) 0%,
+      rgba(255, 245, 230, 0.08) 30%,
+      transparent 60%
+    );
+    filter: blur(40px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .image-backlight {
+      right: 2.5rem;
+      width: 520px;
+      height: 520px;
+      opacity: 0.6;
+      filter: blur(56px);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .image-backlight {
+      display: none;
+    }
+  }
+
   /* ==========================================
      ANIMATIONS
      ========================================== */

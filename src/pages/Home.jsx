@@ -95,16 +95,20 @@ export default function Home() {
             {/* Left Content */}
             <div className="space-y-8 animate-fade-up">
               {/* Subtitle */}
-              <p className="hero-subtitle">TEKNOLOJİYE NE KADAR</p>
+              <p className="hero-subtitle text-sm sm:text-base">
+                TEKNOLOJİYE NE KADAR
+              </p>
 
               {/* Main Title */}
-              <h1 className="hero-title">BAĞIMLISIN?</h1>
+              <h1 className="hero-title text-4xl sm:text-5xl md:text-6xl lg:text-[5.8rem]">
+                BAĞIMLISIN?
+              </h1>
 
               {/* Description */}
-              <p className="hero-description font-body">
+              <p className="hero-description font-body text-sm sm:text-base md:text-lg max-w-xl">
                 Dijital obezite ve akademik erteleme arasındaki ilişkiyi
-                keşfedin. 140+ üniversite öğrencisinin verileriyle desteklenen
-                analitik sonuçlar.
+                keşfedin. Gerçek katılımcı verileriyle desteklenen görsel ve
+                istatistikler.
               </p>
 
               {/* CTA Buttons */}
@@ -128,8 +132,8 @@ export default function Home() {
               <div className="flex items-center gap-6 sm:gap-8 pt-8 border-t border-cream-dark/20">
                 <div className="text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <Users size={16} className="text-cream-dark" />
-                    <p className="stat-number">
+                    <Users size={18} className="text-cream-dark" />
+                    <p className="stat-number text-2xl sm:text-3xl md:text-4xl">
                       {loading ? "..." : stats.participants}
                     </p>
                   </div>
@@ -177,14 +181,17 @@ export default function Home() {
 
             {/* Right Content - Visual Element */}
             <div className="relative hidden md:flex items-center justify-end ml-auto">
-              {/* Glow Effect */}
-              <div className="absolute right-0 w-[400px] h-[400px] lg:w-[500px] lg:h-[500px] rounded-full gradient-spotlight animate-pulse-slow opacity-30 blur-2xl" />
+              {/* Stronger Backlight (behind image) */}
+              <div className="image-backlight" />
+
+              {/* Subtle Glow Layer */}
+              <div className="absolute right-0 w-[400px] h-[400px] lg:w-[520px] lg:h-[520px] rounded-full gradient-spotlight animate-pulse-slow opacity-40 blur-3xl" />
 
               {/* Digital Illustration */}
               <img
                 src="/assets/digital.png"
                 alt="Dijital alışkanlık illüstrasyonu"
-                className="relative z-10 w-[340px] lg:w-[460px] xl:w-[540px] h-auto object-contain drop-shadow-2xl animate-float mr-0 lg:-mr-8 xl:-mr-12"
+                className="relative z-10 w-[300px] sm:w-[340px] lg:w-[460px] xl:w-[540px] h-auto object-contain drop-shadow-2xl animate-float mr-0 lg:-mr-8 xl:-mr-12"
               />
 
               {/* Ellipse Shadow */}
