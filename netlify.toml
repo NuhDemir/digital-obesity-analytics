@@ -53,6 +53,11 @@
   to = "/.netlify/functions/sync-sheets"
   status = 200
 
+[[redirects]]
+  from = "/api/export-jasp"
+  to = "/.netlify/functions/export-jasp"
+  status = 200
+
 # SPA fallback
 [[redirects]]
   from = "/*"

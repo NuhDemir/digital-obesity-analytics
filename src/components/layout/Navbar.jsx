@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { path: "/findings", label: "Bulgular" },
   { path: "/hypotheses", label: "Hipotezler" },
   { path: "/results", label: "Sonuçlar" },
+  { path: "/research", label: "Veri Export" },
   { path: "/scale", label: "Ölçekler" },
   { path: "/survey", label: "Ankete Katıl" },
   { path: "/about", label: "Hakkımızda" },

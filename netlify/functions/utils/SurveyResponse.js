@@ -33,6 +33,16 @@ const SurveyResponseSchema = new mongoose.Schema(
       min: 0,
       max: 4,
     },
+    // GPA Gruplaması (H3 ANOVA için)
+    gno_group: {
+      type: String,
+      enum: ["Düşük", "Orta", "Yüksek"],
+    },
+    gno_group_order: {
+      type: Number,
+      min: 1,
+      max: 3,
+    },
 
     // Ekran Süresi
     ekran_suresi_saat: {
@@ -109,6 +119,17 @@ const SurveyResponseSchema = new mongoose.Schema(
     do_ortalama: { type: Number },
     total_akademik_erteleme: { type: Number },
     ae_ortalama: { type: Number },
+
+    // Dijital Obezite Düzeyi Gruplaması (H3 ANOVA için)
+    do_level: {
+      type: String,
+      enum: ["Düşük", "Orta", "Yüksek"],
+    },
+    do_level_order: {
+      type: Number,
+      min: 1,
+      max: 3,
+    },
 
     // Dikkat Kontrolü
     dikkat_kontrolu_gecti: {

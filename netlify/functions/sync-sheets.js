@@ -421,17 +421,35 @@ export async function handler(event) {
         continue;
       }
 
+      // GPA parse et
+      const gnoValue = toNumber(record["GNO"]);
+
       const doc = {
         cinsiyet: cinsiyet.num,
         cinsiyet_label: cinsiyet.label,
         yas: toNumber(record["Yas"]),
         sinif: parseSinif(record["Sinif"]),
-        gno: toNumber(record["GNO"]),
+        gno: gnoValue,
         ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
       };
 
+      // GPA Gruplaması (H3 ANOVA için)
+      // Düşük: 0-1.99, Orta: 2.00-2.99, Yüksek: 3.00-4.00
+      if (gnoValue !== null && !isNaN(gnoValue)) {
+        if (gnoValue < 2.0) {
+          doc.gno_group = "Düşük";
+          doc.gno_group_order = 1;
+        } else if (gnoValue < 3.0) {
+          doc.gno_group = "Orta";
+          doc.gno_group_order = 2;
+        } else {
+          doc.gno_group = "Yüksek";
+          doc.gno_group_order = 3;
+        }
+      }
+
       // Dijital Obezite - TERS KODLAMA DAHİL
-      // NOT: Dikkat kontrolü sorusu (DO_7 civarında) atlanıyor
+      // NOT: Dikkat kontrolü sorusu (DO_7) ayrı kaydedilir, toplama dahil edilmez
       let doTotal = 0;
       let doValidCount = 0;
       for (let i = 1; i <= doCount; i++) {
@@ -455,6 +473,30 @@ export async function handler(event) {
       if (doValidCount > 0) {
         doc.total_dijital_obezite = doTotal;
         doc.do_ortalama = Math.round((doTotal / doValidCount) * 100) / 100;
+
+        // Dijital Obezite Düzeyi Gruplaması (H3 ANOVA için)
+        // Düşük: 1.00-2.33, Orta: 2.34-3.66, Yüksek: 3.67-5.00
+        const doAvg = doc.do_ortalama;
+        if (doAvg <= 2.33) {
+          doc.do_level = "Düşük";
+          doc.do_level_order = 1;
+        } else if (doAvg <= 3.66) {
+          doc.do_level = "Orta";
+          doc.do_level_order = 2;
+        } else {
+          doc.do_level = "Yüksek";
+          doc.do_level_order = 3;
+        }
+      }
+
+      // DO_7 (Dikkat Kontrolü Maddesi) - Ayrı olarak kaydet
+      // NOT: Toplama dahil edilmez ama veri olarak saklanır
+      let do7Val = parseLikert(record["DO_7"]);
+      if (do7Val === null) {
+        do7Val = parseLikertText(record["DO_7"]);
+      }
+      if (do7Val !== null) {
+        doc.do_7 = do7Val; // Dikkat kontrolü maddesi (orijinal değer)
       }
 
       // Akademik Erteleme - TERS KODLAMA DAHİL

@@ -15,6 +15,7 @@ import H4Page from "./pages/H4Page";
 import H5Page from "./pages/H5Page";
 import H6Page from "./pages/H6Page";
 import ScalePage from "./pages/ScalePage";
+import ResearchPage from "./pages/ResearchPage";
 
 /**
  * Digital Obesity Analytics
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/hypotheses/h6" element={<H6Page />} />
         <Route path="/results" element={<Results />} />
         <Route path="/scale" element={<ScalePage />} />
+        <Route path="/research" element={<ResearchPage />} />
         <Route path="/survey" element={<SurveyPage />} />
         <Route path="/about" element={<About />} />
       </Routes>
