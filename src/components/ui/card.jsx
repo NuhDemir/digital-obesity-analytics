@@ -1,9 +1,6 @@
 import React from "react";
 
-/**
- * Card Component
- * Reusable card container
- */
+// Reusable card container with optional header and actions
 export function Card({
   title,
   subtitle,
@@ -41,23 +38,17 @@ export function Card({
   );
 }
 
-/**
- * CardContent - Simple content wrapper
- */
+// Simple content wrapper
 export function CardContent({ children, className = "" }) {
   return <div className={className}>{children}</div>;
 }
 
-/**
- * CardHeader - Card header component
- */
+// Card header component
 export function CardHeader({ children, className = "" }) {
   return <div className={`px-6 py-4 ${className}`}>{children}</div>;
 }
 
-/**
- * CardTitle - Card title component
- */
+// Card title component
 export function CardTitle({ children, className = "" }) {
   return (
     <h3 className={`text-xl font-bold text-gray-900 ${className}`}>
@@ -66,9 +57,7 @@ export function CardTitle({ children, className = "" }) {
   );
 }
 
-/**
- * CardDescription - Card description/subtitle component
- */
+// Card description/subtitle component
 export function CardDescription({ children, className = "" }) {
   return (
     <p className={`text-sm text-gray-600 mt-1 ${className}`}>{children}</p>

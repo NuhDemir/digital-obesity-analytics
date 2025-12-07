@@ -11,6 +11,6 @@ export {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "./Card";
+} from "./Card.jsx";
 export * from "./button";
 export * from "./badge";
