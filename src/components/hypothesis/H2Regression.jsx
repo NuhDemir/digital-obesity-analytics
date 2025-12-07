@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "../ui/card";
+} from "../ui";
 import { Badge } from "../ui/badge";
 
 // ============================================================================

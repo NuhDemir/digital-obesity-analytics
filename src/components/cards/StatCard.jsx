@@ -1,6 +1,6 @@
 import React from "react";
 import { TrendingUp } from "lucide-react";
-import { Card, CardContent } from "../ui/card";
+import { Card, CardContent } from "../ui";
 import { cn } from "../../lib/utils";
 import { STAT_VARIANTS } from "../../constants";
 

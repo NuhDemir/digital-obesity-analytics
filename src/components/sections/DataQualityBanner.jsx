@@ -1,6 +1,6 @@
 import React from "react";
 import { Filter, CheckCircle2, XCircle } from "lucide-react";
-import { Card, CardContent } from "../ui/card";
+import { Card, CardContent } from "../ui";
 import { Badge } from "../ui/badge";
 
 /**
