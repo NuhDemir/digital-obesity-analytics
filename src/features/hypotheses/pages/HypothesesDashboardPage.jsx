@@ -143,21 +143,66 @@ function HypothesisGridCard({ hypothesis }) {
 
 export function HypothesesDashboardPage() {
   return (
-    <div className="min-h-screen gradient-forest px-4 py-8 md:py-12">
+    <div className="min-h-screen gradient-forest relative overflow-hidden">
       <Navbar />
 
-      <div className="container mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="text-center mb-8 md:mb-12">
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading text-cream-light mb-4">
-            Araştırma Hipotezleri
-          </h1>
-          <p className="text-base md:text-lg lg:text-xl text-cream-muted max-w-3xl mx-auto leading-relaxed">
-            Dijital obezite ve akademik erteleme arasındaki ilişkiyi farklı
-            boyutlardan inceleyen 6 araştırma hipotezi
-          </p>
-        </div>
+      {/* Hero Section */}
+      <section className="hero-section pt-20 sm:pt-24 lg:pt-28 pb-12">
+        {/* Spotlight Effect */}
+        <div className="hero-spotlight" />
 
+        <div className="container mx-auto px-6 md:px-12 lg:px-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-12 sm:py-16 lg:py-20">
+            {/* Left Content */}
+            <div className="text-center lg:text-left animate-fade-up">
+              <p className="hero-subtitle mb-4">
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  HİPOTEZLER
+                </span>
+              </p>
+
+              <h1 className="hero-title mb-6 text-4xl sm:text-5xl md:text-6xl lg:text-[4rem] leading-tight">
+                ARAŞTIRMA
+                <br />
+                <span className="text-cream-400">HİPOTEZLERİ</span>
+              </h1>
+
+              <p className="hero-description mb-8 mx-auto lg:mx-0 text-sm sm:text-base md:text-lg max-w-xl text-cream-muted leading-relaxed">
+                Dijital obezite ve akademik erteleme arasındaki ilişkiyi farklı
+                boyutlardan inceleyen 6 temel araştırma hipotezi ve analiz
+                sonuçları.
+              </p>
+            </div>
+
+            {/* Right Content - Visual Element */}
+            <div
+              className="relative flex items-center justify-center lg:justify-end animate-fade-up"
+              style={{ animationDelay: "200ms" }}
+            >
+              {/* Stronger Backlight (behind image) */}
+              <div className="image-backlight" />
+
+              {/* Subtle Glow Layer */}
+              <div className="absolute right-0 w-[300px] h-[300px] lg:w-[400px] lg:h-[400px] rounded-full gradient-spotlight animate-pulse-slow opacity-40 blur-3xl" />
+
+              {/* Digital Illustration */}
+              <img
+                src="/assets/hypotesis/hypotesis.png"
+                alt="Araştırma Hipotezleri"
+                className="relative z-10 w-[300px] sm:w-[380px] lg:w-[480px] xl:w-[550px] h-auto object-contain drop-shadow-2xl animate-float"
+              />
+
+              {/* Ellipse Shadow */}
+              <div className="absolute bottom-0 right-1/4 opacity-60">
+                <div className="ellipse-shadow" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="container mx-auto max-w-7xl px-4 pb-20">
         {/* Hypothesis Gallery - Using New Component */}
         <HypothesisGallery columns={3}>
           {hypotheses.map((hypothesis) => (

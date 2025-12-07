@@ -530,7 +530,7 @@ export default function FindingsPage() {
               </p>
 
               {/* Quick Stats - Responsive Grid */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 w-full max-w-md mx-auto lg:mx-0">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 w-full max-w-md lg:max-w-xl mx-auto lg:mx-0">
                 <StatCard
                   icon={Users}
                   value={calculations.validCount}
@@ -545,7 +545,14 @@ export default function FindingsPage() {
                 />
                 <StatCard
                   icon={Clock}
-                  value={`${calculations.avgScreenTime.toFixed(1)}h`}
+                  value={
+                    <>
+                      {calculations.avgScreenTime.toFixed(1)}
+                      <span className="text-sm sm:text-base font-normal opacity-70 ml-0.5">
+                        h
+                      </span>
+                    </>
+                  }
                   label="Ekran"
                   color="amber"
                 />
