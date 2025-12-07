@@ -1,0 +1,39 @@
+/* Falling Words Effect - Dijital Obezite Temalı
+   Her sayfada kullanılabilir, sadece class eklemen yeterli
+*/
+.falling-words-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+.falling-word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: "Lexend Zetta", "Athiti", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1vw + 1.1rem, 2.2rem);
+  color: var(--cream-400, #d4c4a8);
+  opacity: 0.13;
+  filter: blur(0.5px);
+  user-select: none;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+  will-change: transform, opacity;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.13);
+}
+.falling-word--highlight {
+  color: var(--accent-gold, #c9a227);
+  opacity: 0.18;
+  filter: blur(0.2px);
+}
+@media (max-width: 768px) {
+  .falling-words-container {
+    display: none;
+  }
+}

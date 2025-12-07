@@ -11,7 +11,7 @@ export function LoadingSpinner() {
         <div className="relative">
           <Brain className="h-16 w-16 text-primary animate-pulse mx-auto" />
         </div>
-        <p className="text-muted-foreground">Veriler yükleniyor...</p>
+        <p className="text-muted-foreground">Veriler Hesaplanıyor...</p>
       </div>
     </div>
   );

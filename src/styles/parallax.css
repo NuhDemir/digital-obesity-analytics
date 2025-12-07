@@ -1,0 +1,66 @@
+/* Parallax efektleri için modüler CSS
+   Her sayfada kullanılabilir. Sadece class eklemen yeterli.
+*/
+
+.parallax-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.parallax-layer {
+  position: absolute;
+  width: 120vw;
+  height: 120vh;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.parallax-layer--1 {
+  background: radial-gradient(
+    ellipse 60% 40% at 60% 40%,
+    rgba(201, 162, 39, 0.12) 0%,
+    transparent 80%
+  );
+  z-index: 1;
+  filter: blur(24px);
+}
+
+.parallax-layer--2 {
+  background: radial-gradient(
+    ellipse 40% 30% at 30% 70%,
+    rgba(45, 212, 191, 0.1) 0%,
+    transparent 80%
+  );
+  z-index: 2;
+  filter: blur(32px);
+}
+
+.parallax-layer--3 {
+  background: radial-gradient(
+    ellipse 30% 20% at 80% 80%,
+    rgba(251, 113, 133, 0.08) 0%,
+    transparent 80%
+  );
+  z-index: 3;
+  filter: blur(40px);
+}
+
+/* Katmanlar hareket ettikçe opacity ve blur ile derinlik efekti artar */
+
+@media (max-width: 768px) {
+  .parallax-bg,
+  .parallax-layer {
+    display: none;
+  }
+}

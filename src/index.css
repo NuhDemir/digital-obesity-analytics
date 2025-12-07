@@ -175,10 +175,12 @@
   .hero-spotlight {
     @apply absolute inset-0 pointer-events-none;
     background: radial-gradient(
-      ellipse 80% 60% at 70% 50%,
-      rgba(232, 220, 196, 0.06) 0%,
-      transparent 60%
+      ellipse 90% 70% at 60% 50%,
+      rgba(232, 220, 196, 0.1) 0%,
+      transparent 70%
     );
+    opacity: 0.7;
+    animation: spotlight 3.5s ease-in-out infinite;
   }
 
   .hero-title {
@@ -669,15 +671,16 @@
     height: 420px;
     border-radius: 9999px;
     background: radial-gradient(
-      circle at 35% 40%,
-      rgba(255, 245, 230, 0.18) 0%,
-      rgba(255, 245, 230, 0.08) 30%,
-      transparent 60%
+      ellipse 80% 60% at 60% 50%,
+      rgba(255, 245, 230, 0.22) 0%,
+      rgba(255, 245, 230, 0.12) 40%,
+      transparent 70%
     );
-    filter: blur(40px);
-    opacity: 0.55;
+    filter: blur(48px);
+    opacity: 0.7;
     pointer-events: none;
     z-index: 0;
+    animation: spotlight 3.5s ease-in-out infinite;
   }
 
   @media (min-width: 1024px) {
@@ -713,6 +716,11 @@
 
   .animate-float {
     animation: float 6s ease-in-out infinite;
+  }
+
+  /* Yavaş nabız animasyonu - görsel arka ışık için */
+  .animate-pulse-slow {
+    animation: spotlight 3.5s ease-in-out infinite;
   }
 
   /* ==========================================
@@ -793,9 +801,11 @@
   0%,
   100% {
     opacity: 0.6;
+    filter: blur(48px);
   }
   50% {
     opacity: 1;
+    filter: blur(60px);
   }
 }
 

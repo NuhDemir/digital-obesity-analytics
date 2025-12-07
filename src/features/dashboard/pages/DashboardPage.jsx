@@ -2,6 +2,7 @@ import React from "react";
 import { Navbar } from "@/components/layout";
 import { useDashboardData } from "../hooks/useDashboardData";
 import { HeroContent, HeroStats, HeroVisual } from "../components";
+import DashboardExtraVisuals from "../components/DashboardExtraVisuals";
 
 /**
  * Dashboard Page (formerly Home)
@@ -16,6 +17,8 @@ export function DashboardPage() {
     <div className="min-h-screen gradient-forest relative overflow-hidden">
       {/* Navbar */}
       <Navbar />
+      {/* Ekstra Parallax ve Animasyonlar */}
+      <DashboardExtraVisuals />
 
       {/* Hero Section */}
       <section className="hero-section pt-20">
