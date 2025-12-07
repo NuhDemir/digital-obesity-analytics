@@ -152,12 +152,10 @@ function StatCard({ icon: Icon, value, label, color = "indigo" }) {
           <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${iconColors[color]}`} />
         </div>
         <div className="text-center sm:text-left">
-          <p className="font-heading font-bold text-cream-light text-lg sm:text-xl md:text-2xl leading-none">
+          <p className="font-heading font-bold text-cream-light fluid-xl leading-none">
             {value}
           </p>
-          <p className="text-cream-muted text-[10px] sm:text-xs mt-0.5">
-            {label}
-          </p>
+          <p className="text-cream-muted fluid-xs mt-0.5">{label}</p>
         </div>
       </div>
     </div>
