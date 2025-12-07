@@ -5,6 +5,12 @@
 
 export { LoadingSpinner } from "./LoadingSpinner";
 export { ErrorMessage } from "./ErrorMessage";
-export { Card, CardContent } from "./Card";
+export {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "./Card.jsx";
 export * from "./button";
 export * from "./badge";
