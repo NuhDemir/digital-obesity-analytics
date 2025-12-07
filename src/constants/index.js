@@ -1,6 +1,6 @@
 // CSV dosya yolu
 export const CSV_FILE =
-  "/Dijital Alışkanlıklar ve Akademik Yaşam Araştırması  (Yanıtlar).csv";
+  "/assets/Dijital Alışkanlıklar ve Akademik Yaşam Araştırması  (Yanıtlar) - Form Yanıtları 1.csv";
 
 // Renk paletleri
 export const CHART_COLORS = {

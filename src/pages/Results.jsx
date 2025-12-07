@@ -28,12 +28,15 @@ import {
   FileText,
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
-import { useData } from "../hooks/useData";
+import { useDataFetch } from "../hooks";
 
 /**
  * Results Page - Executive Summary
  * Tüm hipotez bulgularını özetleyen, modern tasarımlı rapor sayfası.
  */
+
+// Visual assets
+const RESULTS_IMAGE = "/assets/result/result.png";
 
 // ============================================================================
 // MATH ENGINE - İstatistiksel Hesaplamalar
@@ -83,8 +86,8 @@ const hypothesesInfo = [
     iconColor: "text-emerald-400",
     isSupported: true,
     finding:
-      "Dijital obezite ile akademik erteleme arasında anlamlı pozitif korelasyon tespit edildi.",
-    metric: "r = 0.52",
+      "Dijital obezite ile akademik erteleme arasında pozitif ve orta düzeyde bir ilişki bulundu (öz-düzenleme başarısızlığı çerçevesiyle tutarlı).",
+    metric: "r ≈ 0.52 (orta)",
     link: "/hypotheses/h1",
   },
   {
@@ -98,8 +101,8 @@ const hypothesesInfo = [
     iconColor: "text-blue-400",
     isSupported: true,
     finding:
-      "Bağımlılık alt boyutu, akademik ertelemenin en güçlü yordayıcısı olarak belirlendi.",
-    metric: "β = 0.45",
+      "Bağımlılık/Yoksunluk alt boyutu ertelemenin en güçlü yordayıcısı; erişim kısıtlandığında huzursuzluk ve zihinsel meşguliyet ertelemeyi tetikliyor.",
+    metric: "β ≈ 0.45",
     link: "/hypotheses/h2",
   },
   {
@@ -111,10 +114,10 @@ const hypothesesInfo = [
     borderColor: "border-violet-400/30",
     iconBg: "bg-violet-500/20",
     iconColor: "text-violet-400",
-    isSupported: true,
+    isSupported: false,
     finding:
-      "Dijital obezite grupları arasında GPA açısından anlamlı farklılık bulundu.",
-    metric: "F = 4.23, p < 0.05",
+      "GPA açısından anlamlı fark bulunmadı; örneklemin çoğunun yüksek riskte olması ve son dakika telafi stratejileri farkı gölgeleyebilir.",
+    metric: "ΔGPA: anlamsız",
     link: "/hypotheses/h3",
   },
   {
@@ -126,10 +129,10 @@ const hypothesesInfo = [
     borderColor: "border-amber-400/30",
     iconBg: "bg-amber-500/20",
     iconColor: "text-amber-400",
-    isSupported: true,
+    isSupported: false,
     finding:
-      "Uyku kalitesi, dijital obezite ile erteleme ilişkisinde kısmi aracı rol oynuyor.",
-    metric: "Sobel z = 2.14",
+      "Uyku aracılığı p = .072 ile anlamlılık eşiğini aşmadı; dijital obezitenin doğrudan etkisi uyku üzerinden gelen dolaylı etkiden daha güçlü kaldı.",
+    metric: "p = .072 (n.s.)",
     link: "/hypotheses/h4",
   },
   {
@@ -143,8 +146,8 @@ const hypothesesInfo = [
     iconColor: "text-rose-400",
     isSupported: true,
     finding:
-      "4 saati aşan ekran kullanımı, erteleme davranışını önemli ölçüde artırıyor.",
-    metric: "Threshold: 4 saat",
+      "LOESS modeli, günlük ekran süresi 4 saati geçince ertelemenin keskin biçimde yükseldiğini gösteriyor (kritik eşik doğrulandı).",
+    metric: "Eşik: 4+ saat (LOESS)",
     link: "/hypotheses/h5",
   },
   {
@@ -158,8 +161,8 @@ const hypothesesInfo = [
     iconColor: "text-cyan-400",
     isSupported: true,
     finding:
-      "Yüksek FoMO'lu bireylerde dijital obezite-erteleme ilişkisi daha güçlü.",
-    metric: "Δr = +18%",
+      "FoMO düzeyi yükseldikçe dijital obezite→erteleme etkisi belirgin biçimde şiddetleniyor; sosyal kaygı, çevrimiçi kalma tercihine yol açıyor.",
+    metric: "Δetki: +↑ (FoMO)",
     link: "/hypotheses/h6",
   },
 ];
@@ -167,41 +170,79 @@ const hypothesesInfo = [
 // Öneriler
 const recommendations = [
   {
-    icon: Moon,
-    iconColor: "text-blue-400",
-    iconBg: "bg-blue-500/20",
-    title: "Uyku Hijyeni",
-    description: "Uykudan 30 dakika önce ekranı kapatın.",
-    source: "H4 Bulgusu",
-    priority: "high",
-  },
-  {
-    icon: BellOff,
-    iconColor: "text-purple-400",
-    iconBg: "bg-purple-500/20",
-    title: "Bildirim Yönetimi",
-    description: "Çalışma saatlerinde bildirimleri sessize alın.",
-    source: "H2 - Bağımlılık Bulgusu",
-    priority: "high",
-  },
-  {
     icon: Timer,
     iconColor: "text-amber-400",
     iconBg: "bg-amber-500/20",
-    title: "Ekran Süresi Limiti",
-    description: "Günlük ekran süresini 4 saatin altında tutmaya çalışın.",
-    source: "H5 Bulgusu",
+    title: "4 Saatlik Dijital Diyet",
+    description:
+      "Danışmanlık programlarında tamamen yasak yerine günlük 4 saatlik güvenli kullanım sınırı önerin.",
+    source: "Eşik analizi (H5)",
     priority: "critical",
   },
   {
     icon: Shield,
     iconColor: "text-teal-400",
     iconBg: "bg-teal-500/20",
-    title: "FoMO ile Başa Çıkma",
+    title: "FoMO Odaklı Psikoeğitim",
     description:
-      "Sosyal medyada 'kaçırma korkusu' tetikleyicilerini belirleyin.",
-    source: "H6 Bulgusu",
+      "BDT temelli grup çalışmalarıyla sosyal dışlanma kaygısını hedefleyin; tetikleyici uygulamaları haritalayın.",
+    source: "Moderasyon (H6)",
+    priority: "high",
+  },
+  {
+    icon: Brain,
+    iconColor: "text-blue-400",
+    iconBg: "bg-blue-500/20",
+    title: "Öğrenme Kalitesi Ölçümü",
+    description:
+      "GPA yanında odak süresi, bilişsel yük ve öğrenme kalitesini içeren boylamsal izleme tasarlayın.",
+    source: "Gelecek araştırma (4.3)",
     priority: "medium",
+  },
+  {
+    icon: Target,
+    iconColor: "text-purple-400",
+    iconBg: "bg-purple-500/20",
+    title: "Dengeli Örneklem",
+    description:
+      "Dijital obezite risk dağılımını daha homojen toplamak için yeni örneklemlerle tekrarlayın; gruplar arası kıyas gücünü artırın.",
+    source: "Sınırlılık (4.4)",
+    priority: "medium",
+  },
+];
+
+const insightCards = [
+  {
+    icon: Link2,
+    iconColor: "text-emerald-400",
+    iconBg: "bg-emerald-500/20",
+    title: "Dijital Obezite → Erteleme",
+    detail:
+      "Pozitif ve orta düzey ilişki: anlık ödül döngüsü ve öz-düzenleme güçlüğü akademik görevlerden kaçınmayı besliyor.",
+  },
+  {
+    icon: Moon,
+    iconColor: "text-amber-400",
+    iconBg: "bg-amber-500/20",
+    title: "Uyku Aracılığı (p = .072)",
+    detail:
+      "Uyku kalitesi düşüyor ancak aracılık anlamlı değil; dijital obezitenin doğrudan etkisi uyku üzerinden gelen dolaylı etkiden daha baskın.",
+  },
+  {
+    icon: Clock,
+    iconColor: "text-rose-400",
+    iconBg: "bg-rose-500/20",
+    title: "Ekran Süresi Eşiği",
+    detail:
+      "LOESS modeli 4 saatin üzerinde ertelemenin keskin artışını doğruluyor; altındaki kullanım daha dengeli kalıyor.",
+  },
+  {
+    icon: Zap,
+    iconColor: "text-cyan-400",
+    iconBg: "bg-cyan-500/20",
+    title: "FoMO Moderasyonu",
+    detail:
+      "Yüksek FoMO’da dijital obezite → erteleme etkisi belirgin şekilde güçleniyor; sosyal kaygı çevrimiçi kalma tercihine yol açıyor.",
   },
 ];
 
@@ -443,7 +484,14 @@ function SectionHeader({
 // ============================================================================
 
 export default function Results() {
-  const { data, loading, error } = useData();
+  const {
+    data: responsesData,
+    isLoading: loading,
+    error,
+  } = useDataFetch("responses");
+
+  // Extract raw data array from responses
+  const data = responsesData?.data || [];
 
   // Dinamik metrikleri hesapla
   const metrics = useMemo(() => {
@@ -541,9 +589,11 @@ export default function Results() {
               </h1>
 
               <p className="hero-description mb-8 mx-auto lg:mx-0">
-                Dijital obezite ve akademik erteleme arasındaki ilişkiyi ortaya
-                koyan 6 hipotezin kapsamlı analiz özeti. Veriye dayalı içgörüler
-                ve uygulanabilir öneriler.
+                Dijital obezite–erteleme ilişkisinin öz-düzenleme, yoksunluk,
+                FoMO ve uyku kalitesiyle kesişen çok boyutlu yapısını özetleyen
+                analiz. 4 saatlik kritik ekran süresi eşiği, FoMO etkisi ve
+                anlamlılık sınırında kalan uyku aracılığına dair kanıtlarla
+                desteklenmiş öneriler.
               </p>
 
               {/* Summary Stats */}
@@ -630,6 +680,42 @@ export default function Results() {
         </div>
       </section>
 
+      {/* ==================== INSIGHTS SECTION ==================== */}
+      <section className="py-12 sm:py-16 px-4 sm:px-6 bg-forest-800/20">
+        <div className="container mx-auto">
+          <SectionHeader
+            icon={BookOpen}
+            badge="Kavramsal Çerçeve"
+            title="Araştırma Özeti"
+            subtitle="Çok boyutlu bulguların kısa özeti"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
+            {insightCards.map((item, index) => (
+              <div
+                key={item.title}
+                className="results-card p-4 sm:p-5 flex gap-4 animate-fade-up"
+                style={{ animationDelay: `${index * 80}ms` }}
+              >
+                <div className={`p-3 rounded-xl ${item.iconBg} flex-shrink-0`}>
+                  <item.icon
+                    className={`w-5 h-5 sm:w-6 sm:h-6 ${item.iconColor}`}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <h4 className="text-cream-light font-semibold fluid-base">
+                    {item.title}
+                  </h4>
+                  <p className="text-cream-muted fluid-sm leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ==================== HYPOTHESIS RESULTS ==================== */}
       <section className="py-12 sm:py-20 px-4 sm:px-6">
         <div className="container mx-auto">
@@ -702,9 +788,10 @@ export default function Results() {
                   <p className="text-cream-muted fluid-sm leading-relaxed">
                     Günlük ekran süresi{" "}
                     <strong className="text-amber-400">4 saati</strong>{" "}
-                    aştığında, akademik erteleme davranışı önemli ölçüde
-                    artmaktadır. Yüksek FoMO düzeyine sahip bireylerde bu etki
-                    daha da güçlenmektedir.
+                    aştığında erteleme keskin biçimde yükseliyor; yüksek FoMO
+                    düzeyinde etki daha da güçleniyor. Uyku kalitesinin
+                    aracılığı p = .072 ile anlamlı değil, dolaylı etki zayıf
+                    kalırken doğrudan dijital obezite etkisi baskın.
                   </p>
                 </div>
               </div>

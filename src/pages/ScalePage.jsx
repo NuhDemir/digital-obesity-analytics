@@ -23,13 +23,15 @@ import {
   Cell,
 } from "recharts";
 import Navbar from "../components/layout/Navbar";
-import { useData } from "../hooks/useData";
+import { useDataFetch } from "../hooks";
 
 /**
  * Scale Page - Ölçekler ve Sorular
  *
  * Araştırmada kullanılan tüm ölçek maddelerini listeler ve
  * her madde için yanıt dağılımını görselleştirir.
+ *
+ * Cache-first: Instant load from localStorage, no network requests
  */
 
 // ============================================================================
@@ -587,8 +589,15 @@ function ScaleSection({ scale, data, isActive, onToggle }) {
 // ============================================================================
 
 export default function ScalePage() {
-  const { data, loading, error } = useData();
+  const {
+    data: responsesData,
+    isLoading: loading,
+    error,
+  } = useDataFetch("responses");
   const [activeScales, setActiveScales] = useState(["digital_obesity"]);
+
+  // Extract raw data array from responses
+  const data = responsesData?.data || [];
 
   const toggleScale = (scaleId) => {
     setActiveScales((prev) =>

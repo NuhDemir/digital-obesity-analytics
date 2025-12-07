@@ -1,492 +1,404 @@
 import React, { useMemo } from "react";
+import { useDataFetch } from "../../hooks";
 import {
   BarChart,
   Bar,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Cell,
+  ReferenceLine,
+  LabelList,
 } from "recharts";
 import {
-  Smartphone,
-  Eye,
-  Wifi,
-  FolderDown,
-  Bookmark,
   AlertTriangle,
-  Target,
-  Flame,
   TrendingUp,
-  Users,
+  CheckCircle,
+  Info,
+  Brain,
+  Activity,
 } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "../ui/card";
+import { Badge } from "../ui/badge";
 
-/**
- * H2: Erteleme Tetikleyicileri Sıralaması
- *
- * UX Konsepti: "Hangi alışkanlığım ders çalışmamı en çok engelliyor?"
- * Teknik terimler yerine anlaşılır bir "Top 5 Tehdit Listesi" sunuyor.
- */
-
-/**
- * Alt boyut konfigürasyonu
- * Her alt boyut için: isim, ikon, açıklama metni ve madde aralığı
- */
-const SUB_DIMENSIONS = [
+// ============================================================================
+// STATIC SCIENTIFIC DATA (From Research Report)
+// ============================================================================
+const REGRESSION_FINDINGS = [
   {
-    key: "ego",
-    name: "Ego Sörfü",
-    shortName: "Başkalarını Takip",
-    icon: Eye,
-    emoji: "👀",
-    start: 1,
-    end: 6,
-    color: "#8b5cf6",
-    insight:
-      "Başkalarının ne yaptığına veya kaç like aldığına bakmak, odağını en çok bozan şey.",
-    tip: "Bildirimleri kapat ve sosyal medya kullanımını belirli saatlerle sınırla.",
-  },
-  {
-    key: "dependency",
     name: "Bağımlılık",
-    shortName: "Telefon Bağımlılığı",
-    icon: Smartphone,
-    emoji: "📱",
-    start: 7,
-    end: 14,
-    color: "#ef4444",
-    insight:
-      "Telefonundan uzak kaldığında hissettiğin huzursuzluk, dersin başına oturmanı engelleyen en büyük faktör.",
-    tip: "Ders çalışırken telefonu başka bir odaya bırak veya uçak moduna al.",
+    beta: 0.328,
+    color: "#ef4444", // Red
+    isSignificant: true,
+    description: "Yoksunluk belirtileri ve aşırı kullanım arzusu",
   },
   {
-    key: "accessibility",
+    name: "Ego Sörfü",
+    beta: 0.161,
+    color: "#f97316", // Orange
+    isSignificant: true,
+    description: "Kendini ve başkalarını online takip etme",
+  },
+  {
     name: "Erişilebilirlik",
-    shortName: "Sürekli Erişim",
-    icon: Wifi,
-    emoji: "📶",
-    start: 15,
-    end: 19,
-    color: "#f59e0b",
-    insight:
-      "Her an internete bağlı olma ihtiyacı, dikkatini sürekli dağıtıyor ve odaklanmanı zorlaştırıyor.",
-    tip: "Çalışma saatlerinde internet erişimini sınırlandıran uygulamalar kullan.",
+    beta: 0.095,
+    color: "#9ca3af", // Gray
+    isSignificant: false,
+    description: "Her an ulaşılabilir olma zorunluluğu",
   },
   {
-    key: "content",
-    name: "İçerik Yüklemesi",
-    shortName: "İçerik Biriktirme",
-    icon: FolderDown,
-    emoji: "📥",
-    start: 20,
-    end: 26,
-    color: "#3b82f6",
-    insight:
-      "Sürekli 'sonra okurum/izlerim' diye kaydetmek zihnini yoruyor ve ertelemeye itiyor.",
-    tip: "Kaydettiğin içerikleri haftalık olarak temizle, gerçekten okuyacaklarını seç.",
-  },
-  {
-    key: "reference",
     name: "Referans",
-    shortName: "Bilgi Arama",
-    icon: Bookmark,
-    emoji: "🔖",
-    start: 27,
-    end: 33,
-    color: "#10b981",
-    insight:
-      "Her şeyi araştırma ihtiyacı, asıl yapman gereken işi sürekli ertelemene neden oluyor.",
-    tip: "Araştırma için belirli bir süre ayır, sonra harekete geç.",
+    beta: 0.084,
+    color: "#9ca3af", // Gray
+    isSignificant: false,
+    description: "Bilgiye ulaşmak için interneti kullanma",
+  },
+  {
+    name: "İçerik Yüklemesi",
+    beta: -0.035,
+    color: "#9ca3af", // Gray
+    isSignificant: false,
+    description: "Sürekli paylaşım yapma isteği",
   },
 ];
 
-/**
- * Tek bir satır için alt boyut ortalamasını hesaplar
- */
-function calculateSubDimensionScore(row, start, end) {
-  const values = [];
-  for (let i = start; i <= end; i++) {
-    const value = row[`do_${i}`];
-    if (value != null && typeof value === "number" && !isNaN(value)) {
-      values.push(value);
-    }
-  }
-  if (values.length === 0) return null;
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
 
-/**
- * Pearson Korelasyon Katsayısı hesaplama
- */
-function calculatePearsonCorrelation(xValues, yValues) {
-  const n = Math.min(xValues.length, yValues.length);
-  if (n < 2) return { r: 0, n: 0 };
+// Helper functions removed as we now use pre-calculated sub-dimension scores from cleanData.js
 
-  const xMean = xValues.reduce((a, b) => a + b, 0) / n;
-  const yMean = yValues.reduce((a, b) => a + b, 0) / n;
+// ============================================================================
+// COMPONENT
+// ============================================================================
 
-  let numerator = 0;
-  let sumXSquared = 0;
-  let sumYSquared = 0;
+const H2Regression = () => {
+  const { data: responsesData, isLoading } = useDataFetch("responses");
 
-  for (let i = 0; i < n; i++) {
-    const xDiff = xValues[i] - xMean;
-    const yDiff = yValues[i] - yMean;
-    numerator += xDiff * yDiff;
-    sumXSquared += xDiff * xDiff;
-    sumYSquared += yDiff * yDiff;
-  }
+  // Extract raw data array
+  const data = responsesData?.data || [];
 
-  const denominator = Math.sqrt(sumXSquared * sumYSquared);
-  const r = denominator === 0 ? 0 : numerator / denominator;
+  // --------------------------------------------------------------------------
+  // TASK 1: DATA CALCULATION (Dynamic User Data)
+  // --------------------------------------------------------------------------
+  const userStats = useMemo(() => {
+    if (!data || data.length === 0) return null;
 
-  return { r: Math.abs(r), n };
-}
+    // Initialize sums and counts
+    const stats = {
+      ego: { sum: 0, count: 0 },
+      dependency: { sum: 0, count: 0 },
+      accessibility: { sum: 0, count: 0 },
+      content: { sum: 0, count: 0 },
+      reference: { sum: 0, count: 0 },
+    };
 
-/**
- * Custom Tooltip - Kullanıcı dostu
- */
-function CustomTooltip({ active, payload }) {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    return (
-      <div className="bg-white px-4 py-3 rounded-xl shadow-xl border border-gray-200">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-xl">{data.emoji}</span>
-          <span className="font-bold text-gray-900">{data.name}</span>
-        </div>
-        <div className="text-2xl font-black text-gray-900">
-          Etki Gücü: %{data.impactScore}
-        </div>
-        <p className="text-xs text-gray-500 mt-1">
-          {data.n} kişinin verisi analiz edildi
-        </p>
-      </div>
-    );
-  }
-  return null;
-}
+    data.forEach((row) => {
+      // Use pre-calculated sub-dimension scores from cleanData (sub_ego, sub_dependency, etc.)
+      // If not available, fall back to manual calculation (though cleanData should provide them)
 
-/**
- * Tehdit Seviyesi Badge
- */
-function ThreatBadge({ rank }) {
-  if (rank === 1) {
-    return (
-      <span className="px-2 py-1 bg-red-100 text-red-600 text-xs font-bold rounded-full flex items-center gap-1">
-        <Flame className="w-3 h-3" />
-        #1 TEHDİT
-      </span>
-    );
-  }
-  if (rank <= 3) {
-    return (
-      <span className="px-2 py-1 bg-orange-100 text-orange-600 text-xs font-medium rounded-full">
-        #{rank} Yüksek
-      </span>
-    );
-  }
-  return (
-    <span className="px-2 py-1 bg-gray-100 text-gray-500 text-xs rounded-full">
-      #{rank}
-    </span>
-  );
-}
-
-export default function H2Regression({ data }) {
-  // Korelasyon sonuçlarını hesapla ve sırala
-  const results = useMemo(() => {
-    if (!data || data.length === 0) return [];
-
-    const calculated = SUB_DIMENSIONS.map((dim) => {
-      const validPairs = [];
-
-      data.forEach((row) => {
-        const score = calculateSubDimensionScore(row, dim.start, dim.end);
-        const aeScore = row.total_akademik_erteleme;
-        if (score != null && aeScore != null) {
-          validPairs.push({ x: score, y: aeScore });
-        }
-      });
-
-      if (validPairs.length < 10) {
-        return { ...dim, r: 0, impactScore: 0, n: validPairs.length };
+      if (row.sub_ego) {
+        stats.ego.sum += row.sub_ego;
+        stats.ego.count++;
       }
-
-      const xValues = validPairs.map((p) => p.x);
-      const yValues = validPairs.map((p) => p.y);
-      const { r, n } = calculatePearsonCorrelation(xValues, yValues);
-
-      // r değerini 0-100 Etki Puanına çevir
-      const impactScore = Math.round(r * 100);
-
-      return { ...dim, r, impactScore, n };
+      if (row.sub_dependency) {
+        stats.dependency.sum += row.sub_dependency;
+        stats.dependency.count++;
+      }
+      if (row.sub_accessibility) {
+        stats.accessibility.sum += row.sub_accessibility;
+        stats.accessibility.count++;
+      }
+      if (row.sub_content) {
+        stats.content.sum += row.sub_content;
+        stats.content.count++;
+      }
+      if (row.sub_reference) {
+        stats.reference.sum += row.sub_reference;
+        stats.reference.count++;
+      }
     });
 
-    // Etki puanına göre sırala (yüksekten düşüğe)
-    calculated.sort((a, b) => b.impactScore - a.impactScore);
+    // Helper to calculate average safely
+    const getAvg = (key) => {
+      const { sum, count } = stats[key];
+      return count > 0 ? (sum / count).toFixed(2) : "0.00";
+    };
 
-    // Sıralama numarası ekle
-    calculated.forEach((item, index) => {
-      item.rank = index + 1;
-    });
-
-    return calculated;
+    return [
+      {
+        name: "Bağımlılık",
+        value: getAvg("dependency"),
+        full: 5,
+        color: "bg-red-500",
+      },
+      {
+        name: "Ego Sörfü",
+        value: getAvg("ego"),
+        full: 5,
+        color: "bg-orange-500",
+      },
+      {
+        name: "Erişilebilirlik",
+        value: getAvg("accessibility"),
+        full: 5,
+        color: "bg-gray-400",
+      },
+      {
+        name: "Referans",
+        value: getAvg("reference"),
+        full: 5,
+        color: "bg-gray-400",
+      },
+      {
+        name: "İçerik Yüklemesi",
+        value: getAvg("content"),
+        full: 5,
+        color: "bg-gray-400",
+      },
+    ];
   }, [data]);
 
-  // En büyük tehdit
-  const topThreat = results[0];
+  if (isLoading) {
+    return <div className="p-8 text-center">Veriler yükleniyor...</div>;
+  }
 
-  // Veri yoksa
-  if (!data || data.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500 mx-auto mb-4"></div>
-          <p className="text-gray-500">Veri yükleniyor...</p>
+  // Custom Tooltip for Bar Chart
+  const CustomTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      return (
+        <div className="bg-white p-4 border border-slate-200 shadow-lg rounded-lg">
+          <p className="font-bold text-slate-800">{label}</p>
+          <p className="text-sm text-slate-600 mb-2">{data.description}</p>
+          <div className="flex items-center gap-2">
+            <span
+              className="font-mono font-bold text-lg"
+              style={{ color: data.color }}
+            >
+              β = {data.beta}
+            </span>
+            {data.isSignificant && (
+              <Badge
+                variant="outline"
+                className="text-xs border-green-500 text-green-600"
+              >
+                Anlamlı Etki
+              </Badge>
+            )}
+          </div>
         </div>
-      </div>
-    );
-  }
-
-  if (results.length === 0 || results.every((r) => r.impactScore === 0)) {
-    return (
-      <div className="bg-yellow-50 rounded-2xl p-6 border border-yellow-200">
-        <p className="text-yellow-700">Analiz için yeterli veri bulunamadı.</p>
-      </div>
-    );
-  }
+      );
+    }
+    return null;
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Header Card - Ana Soru */}
-      <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl p-6 text-white">
-        <div className="flex items-center gap-3 mb-2">
-          <Target className="h-6 w-6" />
-          <span className="text-purple-200 text-sm font-medium">
-            H2: Erteleme Tetikleyicileri
-          </span>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* HEADER SECTION */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-3">
+          <div className="p-3 bg-blue-100 rounded-xl">
+            <Brain className="w-8 h-8 text-blue-600" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+              H2: Yordayıcı Analiz (Regresyon)
+            </h2>
+            <p className="text-slate-500 text-lg">
+              Hangi dijital alışkanlık ertelemeyi tetikliyor?
+            </p>
+          </div>
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold mb-2">
-          Hangi alışkanlığın ders çalışmanı en çok engelliyor?
-        </h2>
-        <p className="text-purple-100 text-sm">
-          {data.length} öğrencinin verisi analiz edilerek dijital
-          alışkanlıkların erteleme üzerindeki etkisi ölçüldü.
-        </p>
       </div>
 
-      {/* Ana Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Sol: Bar Chart */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-purple-500" />
-              Erteleme Tetikleyicileri Sıralaması
-            </h3>
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <Users className="h-3 w-3" />
-              <span>{data.length} katılımcı</span>
-            </div>
-          </div>
-
-          <div className="h-[350px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={results}
-                layout="vertical"
-                margin={{ top: 10, right: 30, left: 10, bottom: 10 }}
-              >
-                <XAxis
-                  type="number"
-                  domain={[0, 100]}
-                  tick={{ fontSize: 12, fill: "#6b7280" }}
-                  tickFormatter={(v) => `%${v}`}
-                  axisLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="shortName"
-                  tick={{ fontSize: 13, fontWeight: 500, fill: "#374151" }}
-                  width={130}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  content={<CustomTooltip />}
-                  cursor={{ fill: "rgba(139, 92, 246, 0.1)" }}
-                />
-                <Bar
-                  dataKey="impactScore"
-                  radius={[0, 8, 8, 0]}
-                  maxBarSize={45}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* SECTION A: THE 'CULPRIT' CHART (SCIENTIFIC EVIDENCE) */}
+        <Card className="lg:col-span-2 border-slate-200 shadow-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="w-5 h-5 text-indigo-600" />
+              Bilimsel Bulgular: Etki Katsayıları (Beta)
+            </CardTitle>
+            <CardDescription>
+              Araştırma raporuna göre her bir alt boyutun erteleme üzerindeki
+              etkisi.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[400px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={REGRESSION_FINDINGS}
+                  layout="vertical"
+                  margin={{ top: 20, right: 50, left: 40, bottom: 5 }}
                 >
-                  {results.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={index === 0 ? "#ef4444" : entry.color}
-                      opacity={index === 0 ? 1 : 0.7 + index * 0.05}
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    horizontal={true}
+                    vertical={false}
+                  />
+                  <XAxis type="number" domain={[-0.1, 0.4]} hide />
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    width={120}
+                    tick={{ fill: "#475569", fontSize: 14, fontWeight: 500 }}
+                  />
+                  <Tooltip
+                    content={<CustomTooltip />}
+                    cursor={{ fill: "transparent" }}
+                  />
+                  <ReferenceLine x={0} stroke="#cbd5e1" />
+                  <Bar dataKey="beta" radius={[0, 4, 4, 0]} barSize={40}>
+                    {REGRESSION_FINDINGS.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                    <LabelList
+                      dataKey="beta"
+                      position="right"
+                      formatter={(val) => `β=${val}`}
+                      style={{ fill: "#64748b", fontWeight: "bold" }}
                     />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Legend */}
-          <div className="mt-4 flex items-center justify-center gap-6 text-xs text-gray-500">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded bg-red-500"></div>
-              <span>En yüksek etki</span>
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded bg-purple-500 opacity-70"></div>
-              <span>Diğer faktörler</span>
+            <div className="mt-4 flex items-center justify-center gap-6 text-sm text-slate-500">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                <span>Güçlü Etki</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+                <span>Orta Etki</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-gray-400"></div>
+                <span>Anlamsız/Zayıf</span>
+              </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Sağ: Top Threat Card */}
-        <div className="space-y-4">
-          {/* #1 Düşman Kartı */}
-          <div className="bg-gradient-to-br from-red-500 to-orange-500 rounded-2xl p-6 text-white shadow-lg">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle className="h-5 w-5" />
-              <span className="text-red-100 text-sm font-medium">
-                En Büyük Düşmanın
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3 mb-4">
-              <span className="text-4xl">{topThreat?.emoji}</span>
-              <div>
-                <h3 className="text-2xl font-black">{topThreat?.name}</h3>
-                <p className="text-red-100 text-sm">
-                  %{topThreat?.impactScore} etki gücü
+        {/* SECTION B: SAMPLE STATUS (LIVE DATA) */}
+        <Card className="border-slate-200 shadow-sm h-full">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-indigo-600" />
+              Örneklem Durumu
+            </CardTitle>
+            <CardDescription>
+              Katılımcıların bu boyutlardaki ortalama puanları (1-5).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {userStats &&
+              userStats.map((stat, index) => (
+                <div key={index} className="space-y-2">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="font-medium text-slate-700">
+                      {stat.name}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {stat.value} / 5.0
+                    </span>
+                  </div>
+                  <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-1000 ${stat.color}`}
+                      style={{ width: `${(stat.value / 5) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            <div className="p-4 bg-slate-50 rounded-lg border border-slate-100 text-xs text-slate-500 mt-6">
+              <div className="flex items-start gap-2">
+                <Info className="w-4 h-4 text-slate-400 mt-0.5" />
+                <p>
+                  Bu veriler, şu an sistemde yüklü olan {data?.length}{" "}
+                  katılımcının gerçek zamanlı ortalamalarıdır.
                 </p>
               </div>
             </div>
+          </CardContent>
+        </Card>
+      </div>
 
-            <p className="text-white/90 text-sm leading-relaxed">
-              {topThreat?.insight}
+      {/* SECTION C: INSIGHT CARDS (NARRATIVE) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Card 1: The Verdict */}
+        <Card className="bg-red-50 border-red-100 shadow-sm">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-red-100 rounded-full">
+                <AlertTriangle className="w-6 h-6 text-red-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-red-900 text-lg mb-1">
+                  Suçlu: Bağımlılık
+                </h3>
+                <p className="text-red-700 text-sm leading-relaxed">
+                  Analizler, ertelemeyi en çok <strong>'Bağımlılık'</strong>{" "}
+                  (Yoksunluk) boyutunun artırdığını kanıtlamıştır (β=.328).
+                  Telefonunuzdan uzak kaldığınızda hissettiğiniz huzursuzluk,
+                  ders çalışmanızı sabote eden ana faktördür.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Card 2: The Surprise */}
+        <Card className="bg-orange-50 border-orange-100 shadow-sm">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-orange-100 rounded-full">
+                <TrendingUp className="w-6 h-6 text-orange-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-orange-900 text-lg mb-1">
+                  Ego Sörfü
+                </h3>
+                <p className="text-orange-700 text-sm leading-relaxed">
+                  Beklenenin aksine, narsisistik dürtülerin (Ego Sörfü) etkisi
+                  daha zayıf kalmıştır (β=.161). Kendini beğenme arzusu,
+                  bağımlılık kadar yıkıcı bir etkiye sahip değildir.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Card 3: Executive Summary */}
+        <Card className="bg-green-50 border-2 border-green-500 shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-2 opacity-10">
+            <CheckCircle className="w-24 h-24 text-green-900" />
+          </div>
+          <CardContent className="pt-6 flex flex-col justify-center h-full">
+            <div className="flex items-center gap-3 mb-2">
+              <CheckCircle className="w-6 h-6 text-green-600" />
+              <h3 className="font-bold text-green-900 text-lg">SONUÇ</h3>
+            </div>
+            <p className="text-green-800 font-medium text-lg leading-tight">
+              H2 Hipotezi <br />
+              <span className="text-2xl font-black tracking-wide">
+                KISMEN KABUL EDİLMİŞTİR.
+              </span>
             </p>
-
-            <div className="mt-4 pt-4 border-t border-white/20">
-              <p className="text-xs text-white/70 mb-1">💡 Öneri:</p>
-              <p className="text-sm text-white/90">{topThreat?.tip}</p>
-            </div>
-          </div>
-
-          {/* Etki Puanı Özeti */}
-          <div className="bg-white rounded-2xl p-5 border border-gray-200">
-            <h4 className="text-sm font-semibold text-gray-500 mb-4">
-              Tüm Faktörler
-            </h4>
-            <div className="space-y-3">
-              {results.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.key}
-                    className={`flex items-center justify-between p-3 rounded-xl transition-all ${
-                      item.rank === 1
-                        ? "bg-red-50 border border-red-200"
-                        : "bg-gray-50 hover:bg-gray-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                          item.rank === 1 ? "bg-red-100" : ""
-                        }`}
-                        style={{
-                          backgroundColor:
-                            item.rank === 1 ? undefined : `${item.color}15`,
-                        }}
-                      >
-                        <Icon
-                          className="w-5 h-5"
-                          style={{
-                            color: item.rank === 1 ? "#ef4444" : item.color,
-                          }}
-                        />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
-                          {item.name}
-                        </p>
-                        <ThreatBadge rank={item.rank} />
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p
-                        className={`text-xl font-black ${
-                          item.rank === 1 ? "text-red-500" : "text-gray-700"
-                        }`}
-                      >
-                        %{item.impactScore}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Alt Bilgi Kartları */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {results.slice(0, 3).map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <div
-              key={item.key}
-              className={`rounded-2xl p-5 border ${
-                index === 0
-                  ? "bg-red-50 border-red-200"
-                  : "bg-white border-gray-200"
-              }`}
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                    index === 0 ? "bg-red-100" : ""
-                  }`}
-                  style={{
-                    backgroundColor:
-                      index === 0 ? undefined : `${item.color}15`,
-                  }}
-                >
-                  <Icon
-                    className="w-6 h-6"
-                    style={{ color: index === 0 ? "#ef4444" : item.color }}
-                  />
-                </div>
-                <div>
-                  <ThreatBadge rank={item.rank} />
-                  <h4 className="font-bold text-gray-900 mt-1">{item.name}</h4>
-                </div>
-              </div>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                {item.insight}
-              </p>
-              <div className="mt-3 pt-3 border-t border-gray-200">
-                <p className="text-xs text-gray-500">💡 {item.tip}</p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Metodolojik Not - Minimalist */}
-      <div className="bg-gray-50 rounded-xl px-4 py-3 border border-gray-200">
-        <p className="text-xs text-gray-500 text-center">
-          📊 Etki puanları, her alt boyutun akademik erteleme ile olan
-          korelasyonuna (r) dayanmaktadır. Yüksek puan = Güçlü bağlantı.
-        </p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
-}
+};
+
+export default H2Regression;

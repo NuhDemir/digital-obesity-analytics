@@ -4,12 +4,16 @@
  * Bu endpoint Google Sheets'ten veri çekip MongoDB'yi günceller.
  * survey_data_jasp.csv formatında dönüşüm yapar (convertCSV.js mantığı).
  *
+ * FALLBACK: Google Sheets timeout olursa public/assets/data.csv kullanılır.
+ *
  * Kullanım:
  *   GET/POST /.netlify/functions/sync-sheets
  *   POST /.netlify/functions/sync-sheets?secret=YOUR_SECRET
  */
 
 import { MongoClient } from "mongodb";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 // ============================================================================
 // CONFIGURATION
@@ -296,8 +300,209 @@ function detectColumnType(header) {
 }
 
 // ============================================================================
+// JASP CSV PARSER (data.csv için - semicolon delimiter)
+// ============================================================================
+
+/**
+ * JASP formatındaki CSV'yi MongoDB dökümanlarına çevirir
+ * CSV Format: ID;Gender;Age;Class_Level;GPA;GPA_Group_Code;Screen_Time_Hours;...
+ */
+function parseJaspCSV(csvText) {
+  console.log("📊 JASP formatı CSV parse ediliyor...");
+
+  const lines = csvText.trim().split("\n");
+  if (lines.length < 2) {
+    throw new Error("JASP CSV dosyası boş veya geçersiz");
+  }
+
+  const headers = lines[0].split(";").map((h) => h.trim());
+  const docs = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const values = lines[i].split(";").map((v) => v.trim());
+    const row = {};
+
+    headers.forEach((header, idx) => {
+      row[header] = values[idx] || "";
+    });
+
+    // MongoDB dökümanı oluştur
+    const doc = {
+      // Demografik veriler
+      cinsiyet: parseInt(row["Gender"]) || null,
+      cinsiyet_label: parseInt(row["Gender"]) === 1 ? "Kadın" : "Erkek",
+      yas: parseInt(row["Age"]) || null,
+      sinif: parseInt(row["Class_Level"]) || null,
+      gno: parseFloat(row["GPA"]) || null,
+      ekran_suresi_saat: parseFloat(row["Screen_Time_Hours"]) || null,
+
+      // Uyku verileri
+      uyku_suresi: parseFloat(row["Sleep_Duration_Hours"]) || null,
+      uyku_kalitesi: parseInt(row["Sleep_Quality_Score"]) || null,
+
+      // Dijital Obezite maddeleri (DO_1-DO_33, DO_7 yok)
+      do_1: parseInt(row["DO_1"]) || null,
+      do_2: parseInt(row["DO_2"]) || null,
+      do_3: parseInt(row["DO_3"]) || null,
+      do_4: parseInt(row["DO_4"]) || null,
+      do_5: parseInt(row["DO_5"]) || null,
+      do_6: parseInt(row["DO_6"]) || null,
+      do_8: parseInt(row["DO_8"]) || null,
+      do_9: parseInt(row["DO_9"]) || null,
+      do_10: parseInt(row["DO_10"]) || null,
+      do_11: parseInt(row["DO_11"]) || null,
+      do_12: parseInt(row["DO_12"]) || null,
+      do_13: parseInt(row["DO_13"]) || null,
+      do_14: parseInt(row["DO_14"]) || null,
+      do_15: parseInt(row["DO_15"]) || null,
+      do_16: parseInt(row["DO_16"]) || null,
+      do_17: parseInt(row["DO_17"]) || null,
+      do_18: parseInt(row["DO_18"]) || null,
+      do_19: parseInt(row["DO_19"]) || null,
+      do_20: parseInt(row["DO_20"]) || null,
+      do_21: parseInt(row["DO_21"]) || null,
+      do_22: parseInt(row["DO_22"]) || null,
+      do_23: parseInt(row["DO_23"]) || null,
+      do_24: parseInt(row["DO_24"]) || null,
+      do_25: parseInt(row["DO_25"]) || null,
+      do_26: parseInt(row["DO_26"]) || null,
+      do_27: parseInt(row["DO_27"]) || null,
+      do_28: parseInt(row["DO_28"]) || null,
+      do_29: parseInt(row["DO_29"]) || null,
+      do_30: parseInt(row["DO_30"]) || null,
+      do_31: parseInt(row["DO_31"]) || null,
+      do_32: parseInt(row["DO_32"]) || null,
+      do_33: parseInt(row["DO_33"]) || null,
+
+      // Akademik Erteleme maddeleri (AE_1-AE_19)
+      ae_1: parseInt(row["AE_1"]) || null,
+      ae_2: parseInt(row["AE_2"]) || null,
+      ae_3: parseInt(row["AE_3"]) || null,
+      ae_4: parseInt(row["AE_4"]) || null,
+      ae_5: parseInt(row["AE_5"]) || null,
+      ae_6: parseInt(row["AE_6"]) || null,
+      ae_7: parseInt(row["AE_7"]) || null,
+      ae_8: parseInt(row["AE_8"]) || null,
+      ae_9: parseInt(row["AE_9"]) || null,
+      ae_10: parseInt(row["AE_10"]) || null,
+      ae_11: parseInt(row["AE_11"]) || null,
+      ae_12: parseInt(row["AE_12"]) || null,
+      ae_13: parseInt(row["AE_13"]) || null,
+      ae_14: parseInt(row["AE_14"]) || null,
+      ae_15: parseInt(row["AE_15"]) || null,
+      ae_16: parseInt(row["AE_16"]) || null,
+      ae_17: parseInt(row["AE_17"]) || null,
+      ae_18: parseInt(row["AE_18"]) || null,
+      ae_19: parseInt(row["AE_19"]) || null,
+
+      // Toplam skorlar (JASP CSV'de zaten hesaplanmış)
+      total_dijital_obezite: parseFloat(row["Total_Dijital_Obezite"]) || null,
+      total_akademik_erteleme:
+        parseFloat(row["Total_Akademik_Erteleme"]) || null,
+
+      // Ortalamalar - JASP CSV'de zaten hesaplanmış toplam skorları kullan
+      do_ortalama: parseFloat(row["Total_Dijital_Obezite"])
+        ? Math.round((parseFloat(row["Total_Dijital_Obezite"]) / 32) * 100) /
+          100
+        : null, // 32 madde (DO_7 dikkat kontrolü hariç)
+      ae_ortalama: parseFloat(row["Total_Akademik_Erteleme"])
+        ? Math.round((parseFloat(row["Total_Akademik_Erteleme"]) / 19) * 100) /
+          100
+        : null, // 19 madde
+
+      // GPA Gruplaması
+      gno_group:
+        row["GPA_Group_Code"] === "1"
+          ? "Düşük"
+          : row["GPA_Group_Code"] === "2"
+          ? "Orta"
+          : "Yüksek",
+      gno_group_order: parseInt(row["GPA_Group_Code"]) || null,
+
+      // Dijital Obezite Düzeyi
+      do_level:
+        row["DO_Level_Code"] === "1"
+          ? "Düşük"
+          : row["DO_Level_Code"] === "2"
+          ? "Orta"
+          : "Yüksek",
+      do_level_order: parseInt(row["DO_Level_Code"]) || null,
+
+      // Metadata
+      dikkat_kontrolu_gecti: true, // JASP CSV'de zaten filtrelenmiş
+      importedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      dataSource: "jasp_csv_fallback",
+    };
+
+    docs.push(doc);
+  }
+
+  console.log(`✅ JASP CSV parse tamamlandı: ${docs.length} kayıt`);
+  return docs;
+}
+
+// ============================================================================
 // MAIN HANDLER
 // ============================================================================
+
+/**
+ * CSV veri kaynağını okur (Google Sheets veya local CSV dosyası)
+ * @param {boolean} useLocalFallback - true ise local CSV kullan
+ * @returns {Promise<{csvText: string, isJaspFormat: boolean}>} CSV metin içeriği ve format bilgisi
+ */
+async function fetchCSVData(useLocalFallback = false) {
+  if (useLocalFallback) {
+    console.log("📂 Local CSV fallback kullanılıyor: public/assets/data.csv");
+    try {
+      // Netlify Functions için path: ../../public/assets/data.csv
+      const csvPath = join(process.cwd(), "public", "assets", "data.csv");
+      const csvText = readFileSync(csvPath, "utf-8");
+      console.log("✅ Local CSV başarıyla okundu (JASP formatı)");
+      return { csvText, isJaspFormat: true }; // data.csv JASP formatında
+    } catch (error) {
+      console.error("❌ Local CSV okuma hatası:", error.message);
+      throw new Error(`Local CSV dosyası okunamadı: ${error.message}`);
+    }
+  }
+
+  // Google Sheets'ten çek - 30 saniye timeout
+  console.log("🌐 Google Sheets'ten veri çekiliyor...");
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const response = await fetch(SHEETS_CSV_URL, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+    });
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`Google Sheets HTTP ${response.status}`);
+    }
+
+    const csvText = await response.text();
+    console.log("✅ Google Sheets başarıyla okundu");
+    return { csvText, isJaspFormat: false }; // Google Sheets orijinal format
+  } catch (error) {
+    clearTimeout(timeoutId);
+
+    // Timeout veya network hatası - CSV fallback dene
+    if (error.name === "AbortError" || error.message.includes("fetch")) {
+      console.warn(
+        "⚠️ Google Sheets timeout/error - CSV fallback deneniyor..."
+      );
+      return fetchCSVData(true); // Recursive call with fallback
+    }
+
+    throw error;
+  }
+}
 
 export async function handler(event) {
   const headers = {
@@ -327,72 +532,213 @@ export async function handler(event) {
   try {
     console.log("🔄 Google Sheets sync başlatılıyor...");
 
-    // Google Sheets'ten veri çek - 30 saniye timeout ile
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    // CSV veri kaynağını al (Google Sheets veya local fallback)
+    const { csvText, isJaspFormat } = await fetchCSVData();
 
-    const response = await fetch(SHEETS_CSV_URL, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-    });
-    clearTimeout(timeoutId);
+    let docsToInsert = [];
 
-    if (!response.ok) {
-      throw new Error(`Google Sheets hatası: ${response.status}`);
-    }
+    if (isJaspFormat) {
+      // JASP CSV formatı - direkt parse et
+      console.log("📊 JASP CSV formatı tespit edildi");
+      docsToInsert = parseJaspCSV(csvText);
+    } else {
+      // Google Sheets formatı - mevcut mantıkla parse et
+      console.log("📋 Google Sheets formatı tespit edildi");
 
-    const csvText = await response.text();
+      // Multiline CSV parse
+      const rows = parseCSV(csvText);
 
-    // Multiline CSV parse
-    const rows = parseCSV(csvText);
-
-    if (rows.length < 2) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({ success: false, error: "Veri bulunamadı" }),
-      };
-    }
-
-    // Header analizi
-    const headerRow = rows[0];
-    const columnInfo = [];
-    let doIndex = 1;
-    let aeIndex = 1;
-
-    for (const header of headerRow) {
-      const detected = detectColumnType(header);
-      if (detected.type === "digital_obesity") {
-        detected.field = `DO_${doIndex}`;
-        doIndex++;
-      } else if (detected.type === "academic_procrastination") {
-        detected.field = `AE_${aeIndex}`;
-        aeIndex++;
+      if (rows.length < 2) {
+        return {
+          statusCode: 400,
+          headers,
+          body: JSON.stringify({ success: false, error: "Veri bulunamadı" }),
+        };
       }
-      columnInfo.push(detected);
-    }
 
-    const doCount = doIndex - 1;
-    const aeCount = aeIndex - 1;
+      // Header analizi
+      const headerRow = rows[0];
+      const columnInfo = [];
+      let doIndex = 1;
+      let aeIndex = 1;
 
-    // Verileri parse et
-    const records = [];
-    for (let i = 1; i < rows.length; i++) {
-      const values = rows[i];
-      const record = {};
-      for (let j = 0; j < columnInfo.length; j++) {
-        const col = columnInfo[j];
-        if (col.type !== "skip" && col.field) {
-          record[col.field] = values[j] || "";
+      for (const header of headerRow) {
+        const detected = detectColumnType(header);
+        if (detected.type === "digital_obesity") {
+          detected.field = `DO_${doIndex}`;
+          doIndex++;
+        } else if (detected.type === "academic_procrastination") {
+          detected.field = `AE_${aeIndex}`;
+          aeIndex++;
         }
+        columnInfo.push(detected);
       }
-      records.push(record);
-    }
 
-    console.log(`📊 ${records.length} kayıt bulundu`);
+      const doCount = doIndex - 1;
+      const aeCount = aeIndex - 1;
+
+      // Verileri parse et
+      const records = [];
+      for (let i = 1; i < rows.length; i++) {
+        const values = rows[i];
+        const record = {};
+        for (let j = 0; j < columnInfo.length; j++) {
+          const col = columnInfo[j];
+          if (col.type !== "skip" && col.field) {
+            record[col.field] = values[j] || "";
+          }
+        }
+        records.push(record);
+      }
+
+      console.log(`📊 ${records.length} kayıt bulundu`);
+
+      let skippedAttention = 0;
+      let skippedInvalid = 0;
+
+      for (const record of records) {
+        // Dikkat kontrolü - Artık filtre olarak kullanmıyoruz, sadece logluyoruz
+        let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
+        if (dikkatKontrolu === null) {
+          dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
+        }
+        const dikkatKontroluGecti = dikkatKontrolu === 4;
+
+        // Cinsiyet
+        const cinsiyet = parseCinsiyet(record["Cinsiyet"]);
+        if (!cinsiyet.num) {
+          skippedInvalid++;
+          continue;
+        }
+
+        // GPA parse et
+        const gnoValue = toNumber(record["GNO"]);
+
+        const doc = {
+          cinsiyet: cinsiyet.num,
+          cinsiyet_label: cinsiyet.label,
+          yas: toNumber(record["Yas"]),
+          sinif: parseSinif(record["Sinif"]),
+          gno: gnoValue,
+          ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
+        };
+
+        // GPA Gruplaması (H3 ANOVA için)
+        // Düşük: 0-1.99, Orta: 2.00-2.99, Yüksek: 3.00-4.00
+        if (gnoValue !== null && !isNaN(gnoValue)) {
+          if (gnoValue < 2.0) {
+            doc.gno_group = "Düşük";
+            doc.gno_group_order = 1;
+          } else if (gnoValue < 3.0) {
+            doc.gno_group = "Orta";
+            doc.gno_group_order = 2;
+          } else {
+            doc.gno_group = "Yüksek";
+            doc.gno_group_order = 3;
+          }
+        }
+
+        // Dijital Obezite - TERS KODLAMA DAHİL
+        // NOT: Dikkat kontrolü sorusu (DO_7) ayrı kaydedilir, toplama dahil edilmez
+        let doTotal = 0;
+        let doValidCount = 0;
+        for (let i = 1; i <= doCount; i++) {
+          // Dikkat kontrolü maddesini atla (7. soru)
+          if (i === 7) continue;
+
+          let val = parseLikert(record[`DO_${i}`]);
+          if (val === null) {
+            val = parseLikertText(record[`DO_${i}`]);
+          }
+          if (val !== null) {
+            // Ters kodlama uygula (NewValue = 6 - OldValue)
+            if (DO_REVERSE_ITEMS.includes(i)) {
+              val = applyReverseCoding(val);
+            }
+            doc[`do_${i}`] = val;
+            doTotal += val;
+            doValidCount++;
+          }
+        }
+        if (doValidCount > 0) {
+          doc.total_dijital_obezite = doTotal;
+          doc.do_ortalama = Math.round((doTotal / doValidCount) * 100) / 100;
+
+          // Dijital Obezite Düzeyi Gruplaması (H3 ANOVA için)
+          // Düşük: 1.00-2.33, Orta: 2.34-3.66, Yüksek: 3.67-5.00
+          const doAvg = doc.do_ortalama;
+          if (doAvg <= 2.33) {
+            doc.do_level = "Düşük";
+            doc.do_level_order = 1;
+          } else if (doAvg <= 3.66) {
+            doc.do_level = "Orta";
+            doc.do_level_order = 2;
+          } else {
+            doc.do_level = "Yüksek";
+            doc.do_level_order = 3;
+          }
+        }
+
+        // DO_7 (Dikkat Kontrolü Maddesi) - Ayrı olarak kaydet
+        // NOT: Toplama dahil edilmez ama veri olarak saklanır
+        let do7Val = parseLikert(record["DO_7"]);
+        if (do7Val === null) {
+          do7Val = parseLikertText(record["DO_7"]);
+        }
+        if (do7Val !== null) {
+          doc.do_7 = do7Val; // Dikkat kontrolü maddesi (orijinal değer)
+        }
+
+        // Akademik Erteleme - TERS KODLAMA DAHİL
+        let aeTotal = 0;
+        let aeValidCount = 0;
+        for (let i = 1; i <= aeCount; i++) {
+          let val = parseLikert(record[`AE_${i}`]);
+          if (val === null) {
+            val = parseLikertText(record[`AE_${i}`]);
+          }
+          if (val !== null) {
+            // Ters kodlama uygula (NewValue = 6 - OldValue)
+            if (AE_REVERSE_ITEMS.includes(i)) {
+              val = applyReverseCoding(val);
+            }
+            doc[`ae_${i}`] = val;
+            aeTotal += val;
+            aeValidCount++;
+          }
+        }
+        if (aeValidCount > 0) {
+          doc.total_akademik_erteleme = aeTotal;
+          doc.ae_ortalama = Math.round((aeTotal / aeValidCount) * 100) / 100;
+        }
+
+        // Uyku verileri
+        if (record["Uyku_Yatis"]) {
+          doc.uyku_yatis = record["Uyku_Yatis"];
+        }
+        if (record["Uyku_Dalma_Suresi"]) {
+          doc.uyku_dalma_suresi = toNumber(record["Uyku_Dalma_Suresi"]);
+        }
+        if (record["Uyku_Kalkis"]) {
+          doc.uyku_kalkis = record["Uyku_Kalkis"];
+        }
+        if (record["Uyku_Suresi"]) {
+          doc.uyku_suresi = toNumber(record["Uyku_Suresi"]);
+        }
+        if (record["Uyku_Kalitesi"]) {
+          doc.uyku_kalitesi = parseUykuKalitesi(record["Uyku_Kalitesi"]);
+        }
+
+        // Dikkat kontrolü ve tarih damgaları
+        doc.dikkat_kontrolu_gecti = dikkatKontroluGecti;
+        doc.importedAt = new Date();
+        doc.createdAt = new Date();
+        doc.updatedAt = new Date();
+        doc.dataSource = "google_sheets";
+
+        docsToInsert.push(doc);
+      }
+    }
 
     // MongoDB'ye bağlan
     const client = await connectToDatabase();
@@ -401,152 +747,6 @@ export async function handler(event) {
 
     // Önce mevcut verileri sil
     await collection.deleteMany({});
-
-    let skippedAttention = 0;
-    let skippedInvalid = 0;
-    const docsToInsert = [];
-
-    for (const record of records) {
-      // Dikkat kontrolü - Artık filtre olarak kullanmıyoruz, sadece logluyoruz
-      let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
-      if (dikkatKontrolu === null) {
-        dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
-      }
-      const dikkatKontroluGecti = dikkatKontrolu === 4;
-
-      // Cinsiyet
-      const cinsiyet = parseCinsiyet(record["Cinsiyet"]);
-      if (!cinsiyet.num) {
-        skippedInvalid++;
-        continue;
-      }
-
-      // GPA parse et
-      const gnoValue = toNumber(record["GNO"]);
-
-      const doc = {
-        cinsiyet: cinsiyet.num,
-        cinsiyet_label: cinsiyet.label,
-        yas: toNumber(record["Yas"]),
-        sinif: parseSinif(record["Sinif"]),
-        gno: gnoValue,
-        ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
-      };
-
-      // GPA Gruplaması (H3 ANOVA için)
-      // Düşük: 0-1.99, Orta: 2.00-2.99, Yüksek: 3.00-4.00
-      if (gnoValue !== null && !isNaN(gnoValue)) {
-        if (gnoValue < 2.0) {
-          doc.gno_group = "Düşük";
-          doc.gno_group_order = 1;
-        } else if (gnoValue < 3.0) {
-          doc.gno_group = "Orta";
-          doc.gno_group_order = 2;
-        } else {
-          doc.gno_group = "Yüksek";
-          doc.gno_group_order = 3;
-        }
-      }
-
-      // Dijital Obezite - TERS KODLAMA DAHİL
-      // NOT: Dikkat kontrolü sorusu (DO_7) ayrı kaydedilir, toplama dahil edilmez
-      let doTotal = 0;
-      let doValidCount = 0;
-      for (let i = 1; i <= doCount; i++) {
-        // Dikkat kontrolü maddesini atla (7. soru)
-        if (i === 7) continue;
-
-        let val = parseLikert(record[`DO_${i}`]);
-        if (val === null) {
-          val = parseLikertText(record[`DO_${i}`]);
-        }
-        if (val !== null) {
-          // Ters kodlama uygula (NewValue = 6 - OldValue)
-          if (DO_REVERSE_ITEMS.includes(i)) {
-            val = applyReverseCoding(val);
-          }
-          doc[`do_${i}`] = val;
-          doTotal += val;
-          doValidCount++;
-        }
-      }
-      if (doValidCount > 0) {
-        doc.total_dijital_obezite = doTotal;
-        doc.do_ortalama = Math.round((doTotal / doValidCount) * 100) / 100;
-
-        // Dijital Obezite Düzeyi Gruplaması (H3 ANOVA için)
-        // Düşük: 1.00-2.33, Orta: 2.34-3.66, Yüksek: 3.67-5.00
-        const doAvg = doc.do_ortalama;
-        if (doAvg <= 2.33) {
-          doc.do_level = "Düşük";
-          doc.do_level_order = 1;
-        } else if (doAvg <= 3.66) {
-          doc.do_level = "Orta";
-          doc.do_level_order = 2;
-        } else {
-          doc.do_level = "Yüksek";
-          doc.do_level_order = 3;
-        }
-      }
-
-      // DO_7 (Dikkat Kontrolü Maddesi) - Ayrı olarak kaydet
-      // NOT: Toplama dahil edilmez ama veri olarak saklanır
-      let do7Val = parseLikert(record["DO_7"]);
-      if (do7Val === null) {
-        do7Val = parseLikertText(record["DO_7"]);
-      }
-      if (do7Val !== null) {
-        doc.do_7 = do7Val; // Dikkat kontrolü maddesi (orijinal değer)
-      }
-
-      // Akademik Erteleme - TERS KODLAMA DAHİL
-      let aeTotal = 0;
-      let aeValidCount = 0;
-      for (let i = 1; i <= aeCount; i++) {
-        let val = parseLikert(record[`AE_${i}`]);
-        if (val === null) {
-          val = parseLikertText(record[`AE_${i}`]);
-        }
-        if (val !== null) {
-          // Ters kodlama uygula (NewValue = 6 - OldValue)
-          if (AE_REVERSE_ITEMS.includes(i)) {
-            val = applyReverseCoding(val);
-          }
-          doc[`ae_${i}`] = val;
-          aeTotal += val;
-          aeValidCount++;
-        }
-      }
-      if (aeValidCount > 0) {
-        doc.total_akademik_erteleme = aeTotal;
-        doc.ae_ortalama = Math.round((aeTotal / aeValidCount) * 100) / 100;
-      }
-
-      // Uyku verileri
-      if (record["Uyku_Yatis"]) {
-        doc.uyku_yatis = record["Uyku_Yatis"];
-      }
-      if (record["Uyku_Dalma_Suresi"]) {
-        doc.uyku_dalma_suresi = toNumber(record["Uyku_Dalma_Suresi"]);
-      }
-      if (record["Uyku_Kalkis"]) {
-        doc.uyku_kalkis = record["Uyku_Kalkis"];
-      }
-      if (record["Uyku_Suresi"]) {
-        doc.uyku_suresi = toNumber(record["Uyku_Suresi"]);
-      }
-      if (record["Uyku_Kalitesi"]) {
-        doc.uyku_kalitesi = parseUykuKalitesi(record["Uyku_Kalitesi"]);
-      }
-
-      // Dikkat kontrolü ve tarih damgaları
-      doc.dikkat_kontrolu_gecti = dikkatKontroluGecti;
-      doc.importedAt = new Date();
-      doc.createdAt = new Date();
-      doc.updatedAt = new Date();
-
-      docsToInsert.push(doc);
-    }
 
     // Bulk insert - tek seferde tüm dokümanları ekle
     let insertedCount = 0;
@@ -559,20 +759,22 @@ export async function handler(event) {
 
     const totalCount = await collection.countDocuments();
 
+    // Response mesajını data source'a göre ayarla
+    const dataSource = isJaspFormat ? "JASP CSV Fallback" : "Google Sheets";
+    const responseMessage = isJaspFormat
+      ? "Senkronizasyon tamamlandı (JASP CSV fallback kullanıldı)"
+      : "Senkronizasyon tamamlandı (Google Sheets)";
+
     return {
       statusCode: 200,
       headers,
       body: JSON.stringify({
         success: true,
-        message: "Senkronizasyon tamamlandı (convertCSV.js formatı)",
+        message: responseMessage,
+        dataSource: dataSource,
         stats: {
-          sheetsRecords: records.length,
           insertedRecords: insertedCount,
-          skippedAttention: skippedAttention,
-          skippedInvalid: skippedInvalid,
           totalInDB: totalCount,
-          doItemCount: doCount,
-          aeItemCount: aeCount,
         },
         timestamp: new Date().toISOString(),
       }),

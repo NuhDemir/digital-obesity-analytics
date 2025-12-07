@@ -26,6 +26,17 @@ import Papa from "papaparse";
 // ============================================================================
 
 /**
+ * Likert Ölçeği Haritalama (Türkçe)
+ */
+const LIKERT_MAP = {
+  "Kesinlikle Katılıyorum": 5,
+  Katılıyorum: 4,
+  Kararsızım: 3,
+  Katılmıyorum: 2,
+  "Kesinlikle Katılmıyorum": 1,
+};
+
+/**
  * PSQI Uyku Kalitesi haritalama
  * Yüksek skor = Kötü uyku kalitesi
  */
@@ -39,8 +50,14 @@ const SLEEP_QUALITY_MAP = {
 /**
  * Cinsiyet değerini label'a dönüştürür
  * CSV'de 1=Kadın, 2=Erkek olarak gelir
+ * Veya "Kadın", "Erkek" string olarak gelebilir
  */
 function getGenderLabel(value) {
+  if (typeof value === "string") {
+    const lower = value.toLowerCase().trim();
+    if (lower === "kadın") return "Kadın";
+    if (lower === "erkek") return "Erkek";
+  }
   const num = Number(value);
   if (num === 1) return "Kadın";
   if (num === 2) return "Erkek";
@@ -53,11 +70,12 @@ const GENDER_MAP = { 1: "Kadın", 2: "Erkek" };
 /**
  * Dikkat kontrolü sorusu (Attention Check)
  * CSV'deki header: Dijital Obezite Ölçeği [Lütfen bu madde için "4" seçeneğini işaretleyiniz.]
- * Beklenen değer: 4
+ * Beklenen değer: 4 veya "Katılıyorum"
  */
 const ATTENTION_CHECK_PATTERN =
-  'Lütfen bu madde için "4" seçeneğini işaretleyiniz';
-const ATTENTION_CHECK_EXPECTED_VALUE = 4;
+  'Lütfen bu madde için "Katılıyorum" seçeneğini işaretleyiniz'; // CSV'de "Katılıyorum" yazıyor olabilir, kontrol et
+// CSV'de: "Dijital Obezite Ölçeği [Lütfen bu madde için ""Katılıyorum"" seçeneğini işaretleyiniz.]"
+const ATTENTION_CHECK_EXPECTED_VALUE = 4; // "Katılıyorum" -> 4
 
 // ============================================================================
 // REVERSE CODING ITEMS - Ters Kodlanacak Maddeler
@@ -245,10 +263,6 @@ const REVERSE_CODED_ITEMS = [
   "ae_19_R",
 ];
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
-
 /**
  * Ekran süresini parse eder (format: "6:05:00 ÖÖ" veya "10:00:00 ÖÖ")
  * @param {string} rawValue - Ham ekran süresi değeri
@@ -273,14 +287,18 @@ function parseScreenTime(rawValue) {
 }
 
 /**
- * Sayısal değere dönüştürür
- * @param {any} value - Ham değer
- * @returns {number|null}
+ * Sayısal değere dönüştürür (Likert desteği ile)
  */
 function toNumber(value) {
   if (value === null || value === undefined || value === "") return null;
 
   const str = String(value).trim();
+
+  // Likert kontrolü
+  if (LIKERT_MAP[str]) {
+    return LIKERT_MAP[str];
+  }
+
   if (
     str === "" ||
     /^(NA|N\/A|null|undefined|-|yok|Bilmiyorum|Ortalamam yok)$/i.test(str)
@@ -771,7 +789,7 @@ export function parseAndCleanCSV(csvText) {
   const parsed = Papa.parse(csvText, {
     header: true,
     skipEmptyLines: true,
-    delimiter: ";", // Noktalı virgül ayırıcı
+    delimiter: "", // Auto-detect delimiter
     transformHeader: (h) => h.trim(),
   });
 

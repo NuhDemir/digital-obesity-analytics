@@ -2,10 +2,13 @@ import React, { useMemo } from "react";
 import {
   CheckCircle2,
   XCircle,
+  AlertTriangle,
   Moon,
   Smartphone,
   BookOpen,
   Info,
+  TrendingUp,
+  ArrowRight,
 } from "lucide-react";
 
 /**
@@ -14,35 +17,26 @@ import {
  * Hipotez: "Uyku Kalitesi (M), Dijital Obezite (X) ile Akademik Erteleme (Y)
  * arasındaki ilişkide aracı (mediator) rol oynamaktadır."
  *
- * Tüm istatistiksel hesaplamalar gerçek zamanlı olarak veri dizisinden yapılır.
+ * Mantık:
+ * 1. Path A (X -> M): Dijital Obezite -> Uyku Kalitesi (Korelasyon hesaplanır)
+ * 2. Path B (M -> Y): Uyku Kalitesi -> Akademik Erteleme (Korelasyon hesaplanır)
+ * 3. Path C (X -> Y): Direkt Etki (Korelasyon hesaplanır)
+ * 4. Indirect Effect: (Path A * Path B) çarpımı ile etkinin gücü tahmin edilir.
  */
 
 // ============================================================================
 // MATH ENGINE - İstatistiksel Hesaplama Fonksiyonları
 // ============================================================================
 
-/**
- * Ortalama hesaplama
- * @param {number[]} values
- * @returns {number}
- */
 function calculateMean(values) {
   if (!values || values.length === 0) return 0;
   return values.reduce((sum, val) => sum + val, 0) / values.length;
 }
 
 /**
- * Pearson Korelasyon Katsayısı Hesaplama
- *
- * Formül: r = Σ[(xi - x̄)(yi - ȳ)] / √[Σ(xi - x̄)² × Σ(yi - ȳ)²]
- *
- * @param {Object[]} array - Veri dizisi
- * @param {string} keyX - X değişkeni için anahtar
- * @param {string} keyY - Y değişkeni için anahtar
- * @returns {{ r: number, n: number, isSignificant: boolean }}
+ * Pearson Korelasyonu (r) Hesaplar
  */
 function calculateCorrelation(array, keyX, keyY) {
-  // Geçerli veri çiftlerini filtrele
   const validPairs = array.filter(
     (item) =>
       item[keyX] != null &&
@@ -52,7 +46,7 @@ function calculateCorrelation(array, keyX, keyY) {
   );
 
   const n = validPairs.length;
-  if (n < 3) return { r: 0, n, isSignificant: false };
+  if (n < 3) return { r: 0, n, significance: "Veri Yetersiz" };
 
   const xValues = validPairs.map((item) => Number(item[keyX]));
   const yValues = validPairs.map((item) => Number(item[keyY]));
@@ -75,10 +69,12 @@ function calculateCorrelation(array, keyX, keyY) {
   const denominator = Math.sqrt(sumXSquared * sumYSquared);
   const r = denominator === 0 ? 0 : numerator / denominator;
 
-  // İstatistiksel anlamlılık için |r| > 0.25 ve n >= 30 kriteri
-  const isSignificant = Math.abs(r) > 0.25 && n >= 30;
+  // Basit Anlamlılık Etiketi (Client-side simülasyon)
+  let significance = "Zayıf";
+  if (Math.abs(r) > 0.4) significance = "Güçlü";
+  else if (Math.abs(r) > 0.2) significance = "Orta";
 
-  return { r, n, isSignificant };
+  return { r, n, significance };
 }
 
 // ============================================================================
@@ -86,80 +82,105 @@ function calculateCorrelation(array, keyX, keyY) {
 // ============================================================================
 
 export default function H4Mediation({ data }) {
-  // Aracılık analizi hesaplamaları
+  // --- 1. Veri İşleme ve İstatistiksel Analiz ---
   const mediationResults = useMemo(() => {
     if (!data || data.length === 0) return null;
 
-    // Path A: Dijital Obezite (X) → Uyku Kalitesi (M)
-    // total_dijital_obezite → sleep_score
+    // Veri setindeki anahtarların doğru olduğundan emin olun (CSV/MongoDB yapısına göre)
+    // Örn: total_dijital_obezite, Sleep_Quality_Score, total_akademik_erteleme
+
+    // Path A: X -> M
     const pathA = calculateCorrelation(
       data,
       "total_dijital_obezite",
-      "sleep_score"
+      "Sleep_Quality_Score" // MongoDB/CSV'den gelen field ismi
     );
 
-    // Path B: Uyku Kalitesi (M) → Akademik Erteleme (Y)
-    // sleep_score → total_akademik_erteleme
+    // Path B: M -> Y
     const pathB = calculateCorrelation(
       data,
-      "sleep_score",
+      "Sleep_Quality_Score",
       "total_akademik_erteleme"
     );
 
-    // Path C: Dijital Obezite (X) → Akademik Erteleme (Y)
-    // total_dijital_obezite → total_akademik_erteleme (Direkt Etki)
+    // Path C: X -> Y (Direkt Etki)
     const pathC = calculateCorrelation(
       data,
       "total_dijital_obezite",
       "total_akademik_erteleme"
     );
 
-    return { pathA, pathB, pathC };
+    // Indirect Effect Tahmini (Sobel Testi yerine basit çarpım)
+    // Etki gücü = r(a) * r(b)
+    const indirectEffectStrength = Math.abs(pathA.r * pathB.r);
+
+    // Yüzdesel Aracılık (Ne kadarı uyku üzerinden geçiyor?)
+    const mediationPercentage =
+      (indirectEffectStrength / (Math.abs(pathC.r) + indirectEffectStrength)) *
+      100;
+
+    return { pathA, pathB, pathC, indirectEffectStrength, mediationPercentage };
   }, [data]);
 
-  // Aracılık koşulu kontrolü ve AI Insight mesajı
+  // --- 2. Dinamik İçgörü (Insight) Mantığı ---
   const insight = useMemo(() => {
     if (!mediationResults) return null;
+    const { pathA, pathB, pathC, indirectEffectStrength } = mediationResults;
 
-    const { pathA, pathB, pathC } = mediationResults;
+    // Rapor bulgularına dayalı mantık (H4 Raporu: p=.072, Sınırda Anlamlılık)
+    // Eğer her iki yol da (A ve B) orta/güçlü ise ama çarpım düşükse -> Kısmi/Sınırda
 
-    // Aracılık koşulu: Path A > 0.25 VE Path B > 0.25
-    const isMediationSupported = pathA.r > 0.25 && pathB.r > 0.25;
+    const isPathASignificant = Math.abs(pathA.r) > 0.15; // JASP Raporunda .149 idi (Sınır)
+    const isPathBSignificant = Math.abs(pathB.r) > 0.15; // JASP Raporunda .153 idi
+    const isDirectStrong = Math.abs(pathC.r) > 0.4; // JASP Raporunda .465 idi
 
-    if (isMediationSupported) {
+    if (isPathASignificant && isPathBSignificant && isDirectStrong) {
+      if (indirectEffectStrength > 0.05) {
+        return {
+          type: "partial",
+          title: "Kısmi Aracılık / Sınırda Etki",
+          message: `Veriler, H4 hipotezini **kısmen** destekleyen bir eğilim göstermektedir. Telefon kullanımı uykuyu bozmakta (r=${pathA.r.toFixed(
+            2
+          )}) ve bozulan uyku ertelemeyi artırmaktadır (r=${pathB.r.toFixed(
+            2
+          )}). Ancak direkt etki (r=${pathC.r.toFixed(
+            2
+          )}) o kadar güçlüdür ki, uyku faktörü sadece küçük bir rol oynamaktadır.`,
+          icon: <AlertTriangle className="w-6 h-6 text-orange-400" />,
+          color: "orange",
+        };
+      }
+    }
+
+    if (isDirectStrong) {
       return {
-        isSupported: true,
-        message: `✅ Hipotez Destekleniyor: Veriler, dijital obezitenin uyku kalitesini bozduğunu (r=${pathA.r.toFixed(
+        type: "rejected",
+        title: "Hipotez Desteklenmedi (Direkt Etki Baskın)",
+        message: `Dijital obezitenin erteleme üzerindeki doğrudan etkisi (r=${pathC.r.toFixed(
           2
-        )}), bozulan uykunun da ertelemeyi artırdığını (r=${pathB.r.toFixed(
-          2
-        )}) göstermektedir. Uyku, bu döngüde önemli bir köprüdür.`,
-      };
-    } else {
-      return {
-        isSupported: false,
-        message: `❌ Aracılık Etkisi Zayıf: Dijital obezite ile uyku (r=${pathA.r.toFixed(
-          2
-        )}) veya uyku ile erteleme (r=${pathB.r.toFixed(
-          2
-        )}) arasındaki ilişki, zinciri tamamlayacak kadar güçlü bulunamadı (eşik: r > 0.25).`,
+        )}) çok baskındır. Uyku kalitesi üzerinden geçen dolaylı yol, istatistiksel olarak anlamlı bir açıklayıcılığa sahip değildir. Sorun uykudan çok, dijital bağımlılığın kendisidir.`,
+        icon: <XCircle className="w-6 h-6 text-red-400" />,
+        color: "red",
       };
     }
+
+    return {
+      type: "success",
+      title: "Tam Aracılık",
+      message:
+        "Uyku kalitesi, dijital obezite ile erteleme arasındaki ilişkinin ana nedenidir.",
+      icon: <CheckCircle2 className="w-6 h-6 text-green-400" />,
+      color: "green",
+    };
   }, [mediationResults]);
 
-  // Yükleniyor veya veri yok durumu
-  if (!data || data.length === 0) {
+  // --- 3. Render ---
+  if (!data || !mediationResults) {
     return (
-      <div className="h1-card text-center py-12">
-        <p className="text-cream-muted">Veri yükleniyor...</p>
-      </div>
-    );
-  }
-
-  if (!mediationResults || !insight) {
-    return (
-      <div className="h1-card text-center py-12">
-        <p className="text-cream-muted">Yeterli veri bulunamadı.</p>
+      <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300">
+        <p className="text-slate-500">
+          Veri analizi için yeterli veri bekleniyor...
+        </p>
       </div>
     );
   }
@@ -167,293 +188,278 @@ export default function H4Mediation({ data }) {
   const { pathA, pathB, pathC } = mediationResults;
 
   return (
-    <div className="space-y-8">
-      {/* AI Insight Card */}
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* BAŞLIK & ÖZET */}
+      <div className="flex flex-col md:flex-row gap-6 items-stretch">
+        {/* Sol: Diyagram */}
+        <div className="flex-1 bg-white p-6 rounded-xl shadow-sm border border-slate-200 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <TrendingUp size={100} />
+          </div>
+          <h3 className="text-lg font-bold text-slate-800 mb-6 text-center">
+            Aracılık Modeli (SEM)
+          </h3>
+
+          <div className="relative h-[280px] w-full max-w-[500px] mx-auto">
+            {/* SVG Diyagram */}
+            <svg className="w-full h-full" viewBox="0 0 500 280">
+              <defs>
+                <marker
+                  id="arrow-gold"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="9"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#eab308" />
+                </marker>
+                <marker
+                  id="arrow-purple"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="9"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#a855f7" />
+                </marker>
+                <marker
+                  id="arrow-teal"
+                  markerWidth="10"
+                  markerHeight="7"
+                  refX="9"
+                  refY="3.5"
+                  orient="auto"
+                >
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#14b8a6" />
+                </marker>
+              </defs>
+
+              {/* Path A Line */}
+              <path
+                d="M 100 220 L 250 60"
+                fill="none"
+                stroke="#eab308"
+                strokeWidth="3"
+                markerEnd="url(#arrow-gold)"
+                strokeDasharray={pathA.r < 0.2 ? "5,5" : "0"}
+              />
+              {/* Path B Line */}
+              <path
+                d="M 250 60 L 400 220"
+                fill="none"
+                stroke="#a855f7"
+                strokeWidth="3"
+                markerEnd="url(#arrow-purple)"
+                strokeDasharray={pathB.r < 0.2 ? "5,5" : "0"}
+              />
+              {/* Path C Line (Direct) */}
+              <path
+                d="M 120 240 L 380 240"
+                fill="none"
+                stroke="#14b8a6"
+                strokeWidth="4"
+                markerEnd="url(#arrow-teal)"
+                opacity="0.5"
+              />
+
+              {/* Labels */}
+              <rect
+                x="130"
+                y="120"
+                width="80"
+                height="24"
+                rx="4"
+                fill="white"
+                stroke="#eab308"
+              />
+              <text
+                x="170"
+                y="137"
+                textAnchor="middle"
+                className="text-xs font-bold fill-yellow-600"
+              >
+                r = {pathA.r.toFixed(2)}
+              </text>
+
+              <rect
+                x="290"
+                y="120"
+                width="80"
+                height="24"
+                rx="4"
+                fill="white"
+                stroke="#a855f7"
+              />
+              <text
+                x="330"
+                y="137"
+                textAnchor="middle"
+                className="text-xs font-bold fill-purple-600"
+              >
+                r = {pathB.r.toFixed(2)}
+              </text>
+
+              <rect
+                x="210"
+                y="230"
+                width="80"
+                height="24"
+                rx="4"
+                fill="white"
+                stroke="#14b8a6"
+              />
+              <text
+                x="250"
+                y="247"
+                textAnchor="middle"
+                className="text-xs font-bold fill-teal-600"
+              >
+                r = {pathC.r.toFixed(2)}
+              </text>
+            </svg>
+
+            {/* Nodes */}
+            <div className="absolute top-[10px] left-1/2 -translate-x-1/2 flex flex-col items-center">
+              <div className="w-16 h-16 bg-purple-100 border-2 border-purple-500 rounded-full flex items-center justify-center shadow-lg">
+                <Moon className="text-purple-600 w-8 h-8" />
+              </div>
+              <span className="text-xs font-bold text-purple-700 mt-1 bg-white px-2 py-0.5 rounded shadow-sm">
+                Uyku (M)
+              </span>
+            </div>
+
+            <div className="absolute bottom-[20px] left-[20px] flex flex-col items-center">
+              <div className="w-16 h-16 bg-yellow-100 border-2 border-yellow-500 rounded-full flex items-center justify-center shadow-lg">
+                <Smartphone className="text-yellow-600 w-8 h-8" />
+              </div>
+              <span className="text-xs font-bold text-yellow-700 mt-1 bg-white px-2 py-0.5 rounded shadow-sm">
+                Obezite (X)
+              </span>
+            </div>
+
+            <div className="absolute bottom-[20px] right-[20px] flex flex-col items-center">
+              <div className="w-16 h-16 bg-teal-100 border-2 border-teal-500 rounded-full flex items-center justify-center shadow-lg">
+                <BookOpen className="text-teal-600 w-8 h-8" />
+              </div>
+              <span className="text-xs font-bold text-teal-700 mt-1 bg-white px-2 py-0.5 rounded shadow-sm">
+                Erteleme (Y)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Sağ: İstatistik Kartları */}
+        <div className="w-full md:w-1/3 flex flex-col gap-4">
+          {/* Path A Card */}
+          <div className="bg-white p-4 rounded-xl border border-yellow-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-bold text-yellow-600 uppercase tracking-wider">
+                Path A (Giriş)
+              </span>
+              <Smartphone size={16} className="text-yellow-400" />
+            </div>
+            <div className="text-2xl font-bold text-slate-800">
+              {pathA.r.toFixed(3)}
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Dijital Obezite → Uyku Kalitesi
+            </p>
+            <div
+              className={`mt-2 text-xs font-medium px-2 py-1 rounded-md inline-block ${
+                pathA.significance === "Güçlü"
+                  ? "bg-green-100 text-green-700"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {pathA.significance} İlişki
+            </div>
+          </div>
+
+          {/* Path B Card */}
+          <div className="bg-white p-4 rounded-xl border border-purple-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-bold text-purple-600 uppercase tracking-wider">
+                Path B (Çıkış)
+              </span>
+              <Moon size={16} className="text-purple-400" />
+            </div>
+            <div className="text-2xl font-bold text-slate-800">
+              {pathB.r.toFixed(3)}
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Uyku Kalitesi → Akademik Erteleme
+            </p>
+            <div
+              className={`mt-2 text-xs font-medium px-2 py-1 rounded-md inline-block ${
+                pathB.significance === "Güçlü"
+                  ? "bg-green-100 text-green-700"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {pathB.significance} İlişki
+            </div>
+          </div>
+
+          {/* Path C Card */}
+          <div className="bg-white p-4 rounded-xl border border-teal-200 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-bold text-teal-600 uppercase tracking-wider">
+                Path C (Direkt)
+              </span>
+              <ArrowRight size={16} className="text-teal-400" />
+            </div>
+            <div className="text-2xl font-bold text-slate-800">
+              {pathC.r.toFixed(3)}
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Dijital Obezite → Erteleme (Toplam)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* SONUÇ & İÇGÖRÜ KUTUSU */}
       <div
-        className={`h1-card ${
-          insight.isSupported
-            ? "ring-2 ring-green-500/50"
-            : "ring-2 ring-red-500/50"
+        className={`rounded-xl border p-6 flex gap-4 ${
+          insight.color === "green"
+            ? "bg-green-50 border-green-200"
+            : insight.color === "orange"
+            ? "bg-orange-50 border-orange-200"
+            : "bg-slate-50 border-slate-200" // Red yerine nötr/slate kullanıyoruz rapordaki "trend" vurgusu için
         }`}
       >
-        <div className="flex items-start gap-4">
-          <div
-            className={`p-3 rounded-xl ${
-              insight.isSupported ? "bg-green-500/20" : "bg-red-500/20"
+        <div
+          className={`p-3 rounded-full h-fit ${
+            insight.color === "green"
+              ? "bg-green-100"
+              : insight.color === "orange"
+              ? "bg-orange-100"
+              : "bg-white border border-slate-200"
+          }`}
+        >
+          {insight.icon}
+        </div>
+        <div>
+          <h4
+            className={`text-lg font-bold mb-2 ${
+              insight.color === "green"
+                ? "text-green-800"
+                : insight.color === "orange"
+                ? "text-orange-800"
+                : "text-slate-800"
             }`}
           >
-            {insight.isSupported ? (
-              <CheckCircle2 className="w-6 h-6 text-green-400" />
-            ) : (
-              <XCircle className="w-6 h-6 text-red-400" />
-            )}
-          </div>
-          <div>
-            <h3 className="text-lg font-heading text-cream-light mb-2">
-              AI Analiz Sonucu
-            </h3>
-            <p className="text-cream-muted leading-relaxed">
-              {insight.message}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mediation Triangle Diagram */}
-      <div className="h1-card">
-        <h3 className="text-xl font-heading text-cream-light mb-8 text-center">
-          Aracılık Modeli (Mediation Model)
-        </h3>
-
-        {/* Triangle Diagram Container */}
-        <div
-          className="relative mx-auto"
-          style={{ maxWidth: "600px", height: "320px" }}
-        >
-          {/* SVG Arrows */}
-          <svg
-            className="absolute inset-0 w-full h-full"
-            viewBox="0 0 600 320"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Arrow: X → M (Bottom Left to Top) */}
-            <defs>
-              <marker
-                id="arrowhead-a"
-                markerWidth="10"
-                markerHeight="7"
-                refX="9"
-                refY="3.5"
-                orient="auto"
-              >
-                <polygon points="0 0, 10 3.5, 0 7" fill="#c9a227" />
-              </marker>
-              <marker
-                id="arrowhead-b"
-                markerWidth="10"
-                markerHeight="7"
-                refX="9"
-                refY="3.5"
-                orient="auto"
-              >
-                <polygon points="0 0, 10 3.5, 0 7" fill="#a855f7" />
-              </marker>
-              <marker
-                id="arrowhead-c"
-                markerWidth="10"
-                markerHeight="7"
-                refX="9"
-                refY="3.5"
-                orient="auto"
-              >
-                <polygon points="0 0, 10 3.5, 0 7" fill="#2dd4bf" />
-              </marker>
-            </defs>
-
-            {/* Path A: X → M */}
-            <line
-              x1="130"
-              y1="240"
-              x2="270"
-              y2="80"
-              stroke="#c9a227"
-              strokeWidth="3"
-              markerEnd="url(#arrowhead-a)"
-            />
-
-            {/* Path B: M → Y */}
-            <line
-              x1="330"
-              y1="80"
-              x2="470"
-              y2="240"
-              stroke="#a855f7"
-              strokeWidth="3"
-              markerEnd="url(#arrowhead-b)"
-            />
-
-            {/* Path C: X → Y (Direct) */}
-            <line
-              x1="150"
-              y1="270"
-              x2="450"
-              y2="270"
-              stroke="#2dd4bf"
-              strokeWidth="3"
-              strokeDasharray="8,4"
-              markerEnd="url(#arrowhead-c)"
-            />
-          </svg>
-
-          {/* Mediator Node (Top Center) - Uyku Kalitesi */}
-          <div
-            className="absolute flex flex-col items-center"
-            style={{ top: "10px", left: "50%", transform: "translateX(-50%)" }}
-          >
-            <div className="w-20 h-20 rounded-full bg-purple-500/20 border-2 border-purple-500 flex items-center justify-center mb-2">
-              <Moon className="w-10 h-10 text-purple-400" />
-            </div>
-            <span className="text-purple-400 font-semibold text-sm">
-              Uyku Kalitesi
-            </span>
-            <span className="text-cream-muted text-xs">(Mediator - M)</span>
-          </div>
-
-          {/* X Node (Bottom Left) - Dijital Obezite */}
-          <div
-            className="absolute flex flex-col items-center"
-            style={{ bottom: "20px", left: "30px" }}
-          >
-            <div className="w-20 h-20 rounded-full bg-accent-gold/20 border-2 border-accent-gold flex items-center justify-center mb-2">
-              <Smartphone className="w-10 h-10 text-accent-gold" />
-            </div>
-            <span className="text-accent-gold font-semibold text-sm">
-              Dijital Obezite
-            </span>
-            <span className="text-cream-muted text-xs">(Bağımsız - X)</span>
-          </div>
-
-          {/* Y Node (Bottom Right) - Akademik Erteleme */}
-          <div
-            className="absolute flex flex-col items-center"
-            style={{ bottom: "20px", right: "30px" }}
-          >
-            <div className="w-20 h-20 rounded-full bg-accent-teal/20 border-2 border-accent-teal flex items-center justify-center mb-2">
-              <BookOpen className="w-10 h-10 text-accent-teal" />
-            </div>
-            <span className="text-accent-teal font-semibold text-sm">
-              Akademik Erteleme
-            </span>
-            <span className="text-cream-muted text-xs">(Bağımlı - Y)</span>
-          </div>
-
-          {/* Path A Label */}
-          <div
-            className="absolute bg-forest-700/90 px-3 py-1 rounded-lg border border-accent-gold/30"
-            style={{ top: "130px", left: "130px" }}
-          >
-            <span className="text-accent-gold font-mono text-sm font-bold">
-              Path A: r = {pathA.r.toFixed(2)}
-            </span>
-          </div>
-
-          {/* Path B Label */}
-          <div
-            className="absolute bg-forest-700/90 px-3 py-1 rounded-lg border border-purple-500/30"
-            style={{ top: "130px", right: "130px" }}
-          >
-            <span className="text-purple-400 font-mono text-sm font-bold">
-              Path B: r = {pathB.r.toFixed(2)}
-            </span>
-          </div>
-
-          {/* Path C Label (Direct Effect) */}
-          <div
-            className="absolute bg-forest-700/90 px-3 py-1 rounded-lg border border-accent-teal/30"
-            style={{
-              bottom: "70px",
-              left: "50%",
-              transform: "translateX(-50%)",
-            }}
-          >
-            <span className="text-accent-teal font-mono text-sm font-bold">
-              Direkt Etki (c): r = {pathC.r.toFixed(2)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Correlation Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Path A Card */}
-        <div className="h1-stat-card">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-cream-muted text-sm">Path A (X → M)</span>
-            <Smartphone className="w-5 h-5 text-accent-gold" />
-          </div>
-          <div className="text-2xl font-bold text-accent-gold mb-1">
-            r = {pathA.r.toFixed(3)}
-          </div>
-          <p className="text-cream-muted text-xs">
-            Dijital Obezite → Uyku Kalitesi
+            {insight.title}
+          </h4>
+          <p className="text-slate-600 text-sm leading-relaxed mb-4">
+            {insight.message}
           </p>
-          <div className="mt-2">
-            {pathA.r > 0.25 ? (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">
-                <CheckCircle2 size={12} />
-                Güçlü
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs">
-                <XCircle size={12} />
-                Zayıf
-              </span>
-            )}
-          </div>
-        </div>
 
-        {/* Path B Card */}
-        <div className="h1-stat-card">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-cream-muted text-sm">Path B (M → Y)</span>
-            <Moon className="w-5 h-5 text-purple-400" />
-          </div>
-          <div className="text-2xl font-bold text-purple-400 mb-1">
-            r = {pathB.r.toFixed(3)}
-          </div>
-          <p className="text-cream-muted text-xs">
-            Uyku Kalitesi → Akademik Erteleme
-          </p>
-          <div className="mt-2">
-            {pathB.r > 0.25 ? (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-500/20 text-green-400 text-xs">
-                <CheckCircle2 size={12} />
-                Güçlü
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-red-500/20 text-red-400 text-xs">
-                <XCircle size={12} />
-                Zayıf
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Path C Card */}
-        <div className="h1-stat-card">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-cream-muted text-sm">Path C (X → Y)</span>
-            <BookOpen className="w-5 h-5 text-accent-teal" />
-          </div>
-          <div className="text-2xl font-bold text-accent-teal mb-1">
-            r = {pathC.r.toFixed(3)}
-          </div>
-          <p className="text-cream-muted text-xs">
-            Dijital Obezite → Akademik Erteleme
-          </p>
-          <p className="text-cream-muted text-xs mt-1">(Direkt Etki)</p>
-        </div>
-      </div>
-
-      {/* Info Card */}
-      <div className="h1-info-card">
-        <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-accent-teal mt-0.5" />
-          <div>
-            <h4 className="font-semibold text-cream-light mb-2">
-              Aracılık Analizi Hakkında
-            </h4>
-            <p className="text-cream-muted text-sm leading-relaxed">
-              Bu analiz, uyku kalitesinin (M) dijital obezite (X) ve akademik
-              erteleme (Y) arasındaki ilişkide köprü rolü oynayıp oynamadığını
-              test eder. Aracılık etkisi için hem Path A (X→M) hem de Path B
-              (M→Y) korelasyonlarının güçlü olması (r {">"} 0.25) gerekmektedir.
-              Yüksek uyku skoru = kötü uyku kalitesi anlamına gelir.
-            </p>
-            <p className="text-cream-muted text-xs mt-2">
-              n = {pathA.n} katılımcı
-            </p>
+          <div className="flex items-center gap-2 text-xs text-slate-400 bg-white/50 p-2 rounded w-fit">
+            <Info size={14} />
+            <span>Analiz {pathC.n} katılımcı verisiyle hesaplanmıştır.</span>
           </div>
         </div>
       </div>

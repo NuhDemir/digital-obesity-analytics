@@ -15,7 +15,7 @@ export function successResponse(data, statusCode = 200) {
     headers,
     body: JSON.stringify({
       success: true,
-      ...data,
+      data: data,
     }),
   };
 }

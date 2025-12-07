@@ -28,7 +28,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import Navbar from "../components/layout/Navbar";
-import { useData } from "../hooks/useData";
+import { useDataFetch } from "../hooks";
 
 /**
  * FindingsPage - Betimsel İstatistikler (Descriptive Statistics)
@@ -36,6 +36,9 @@ import { useData } from "../hooks/useData";
  * Bu sayfa hipotez testlerinden önce "Kim katıldı?" ve
  * "Genel eğilimler neler?" sorularını yanıtlar.
  */
+
+// Visual banner image
+const FINDINGS_IMAGE = "/assets/findings/finding.png";
 
 // ============================================================================
 // CONSTANTS & MAPPINGS
@@ -356,7 +359,15 @@ function CustomTooltip({ active, payload, label }) {
 // ============================================================================
 
 export default function FindingsPage() {
-  const { data, loading, error, stats } = useData();
+  const {
+    data: responsesData,
+    isLoading: loading,
+    error,
+  } = useDataFetch("responses");
+
+  // Extract raw data array from responses
+  const data = responsesData?.data || [];
+  const stats = { total: data.length, valid: data.length, filtered: 0 };
 
   // =========================================================================
   // DATA CALCULATIONS
