@@ -4,13 +4,14 @@
  */
 
 import { MongoClient } from "mongodb";
+import Papa from "papaparse";
 
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
 
 const MONGODB_URI =
-  "mongodb+srv://nuhdemirdev:0Y0xiBP6w2Uo7VMG@cluster0.kotspfr.mongodb.net/?appName=Cluster0";
+  "mongodb+srv://nuhdemirdev:h8jARsUwIauTCvzp@cluster0.via7x9a.mongodb.net/digital_obesity?appName=Cluster0";
 const SPREADSHEET_ID = "1OGyYbXNc3nWkFdL-p2ePfOZWGH_GNXl_E0EYKAKOa-E";
 const SHEET_NAME = "Form Yanıtları 1";
 const SHEETS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
@@ -66,37 +67,19 @@ function parseLikertText(value) {
   return null;
 }
 
-// Ters kodlama maddeleri
-const DO_REVERSE_ITEMS = [5, 8, 10, 15, 23, 28];
-const AE_REVERSE_ITEMS = [1];
+/**
+ * REVERSE CODING ITEMS (Matching DataProcessor.js)
+ * DO: 19, 20, 24, 25, 28, 31 (These are 1-indexed items in the scale)
+ * Note: Item 7 is Attention Check and excluded from scale analysis but kept in record.
+ * AE: 19
+ */
+const DO_REVERSE_ITEMS = [19, 20, 24, 25, 28, 31];
+const AE_REVERSE_ITEMS = [19];
 
 function applyReverseCoding(value) {
   if (value === null || value === undefined) return null;
+  if (typeof value !== "number" || isNaN(value)) return null;
   return 6 - value;
-}
-
-function parseCSVLine(line) {
-  const result = [];
-  let current = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === "," && !inQuotes) {
-      result.push(current.trim().replace(/^"|"$/g, ""));
-      current = "";
-    } else {
-      current += char;
-    }
-  }
-  result.push(current.trim().replace(/^"|"$/g, ""));
-  return result;
 }
 
 function toNumber(value) {
@@ -149,6 +132,7 @@ function parseLikert(value) {
 }
 
 function parseCinsiyet(value) {
+  if (!value) return { num: null, label: null };
   const str = String(value).trim();
   if (str === "1") return { num: 1, label: "Kadın" };
   if (str === "2") return { num: 2, label: "Erkek" };
@@ -165,6 +149,7 @@ function parseCinsiyet(value) {
 }
 
 function parseSinif(value) {
+  if (!value) return null;
   const str = String(value).trim();
   const num = parseInt(str);
   if (!isNaN(num) && num >= 1 && num <= 6) return num;
@@ -199,10 +184,13 @@ function detectColumnType(header) {
   }
   if (h.includes("Sorumsuzluk Ölçeği"))
     return { type: "academic_procrastination", field: null };
-  if (h.includes("kaç saat gerçekten uyudunuz"))
-    return { type: "sleep", field: "Uyku_Suresi" };
-  if (h.includes("uyku kalitenizi"))
-    return { type: "sleep", field: "Uyku_Kalitesi" };
+  
+  // Uyku soruları
+  if (h.includes("ne zaman yattınız")) return { type: "sleep", field: "Uyku_Yatis" };
+  if (h.includes("uykuya dalmanız")) return { type: "sleep", field: "Uyku_Dalma_Suresi" };
+  if (h.includes("ne zaman kalktınız")) return { type: "sleep", field: "Uyku_Kalkis" };
+  if (h.includes("kaç saat gerçekten uyudunuz")) return { type: "sleep", field: "Uyku_Suresi" };
+  if (h.includes("uyku kalitenizi")) return { type: "sleep", field: "Uyku_Kalitesi" };
 
   return { type: "unknown", field: null };
 }
@@ -224,12 +212,25 @@ async function syncGoogleSheetsToMongoDB() {
   }
 
   const csvText = await response.text();
-  const lines = csvText.split("\n").filter((line) => line.trim());
-  console.log(`   ✓ ${lines.length - 1} satır bulundu`);
+  console.log(`   ✓ CSV verisi indirildi (${csvText.length} byte)`);
+
+  // PapaParse ile parse et
+  console.log("\n2️⃣ CSV parse ediliyor...");
+  const parseResult = Papa.parse(csvText, {
+    header: false,
+    skipEmptyLines: true,
+  });
+
+  if (parseResult.errors.length > 0) {
+    console.warn(`   ⚠ Parse sırasında ${parseResult.errors.length} hata oluştu`);
+  }
+
+  const lines = parseResult.data;
+  console.log(`   ✓ ${lines.length - 1} kayıt bulundu`);
 
   // Header analizi
-  console.log("\n2️⃣ Header analizi yapılıyor...");
-  const headerLine = parseCSVLine(lines[0]);
+  console.log("\n3️⃣ Header analizi yapılıyor...");
+  const headerLine = lines[0];
   const columnInfo = [];
   let doIndex = 1;
   let aeIndex = 1;
@@ -252,10 +253,10 @@ async function syncGoogleSheetsToMongoDB() {
   console.log(`   ✓ ${aeCount} Akademik Erteleme maddesi`);
 
   // Verileri parse et
-  console.log("\n3️⃣ Veriler parse ediliyor...");
-  const records = [];
+  console.log("\n4️⃣ Veriler işleniyor...");
+  const rawRecords = [];
   for (let i = 1; i < lines.length; i++) {
-    const values = parseCSVLine(lines[i]);
+    const values = lines[i];
     const record = {};
     for (let j = 0; j < columnInfo.length; j++) {
       const col = columnInfo[j];
@@ -263,120 +264,173 @@ async function syncGoogleSheetsToMongoDB() {
         record[col.field] = values[j] || "";
       }
     }
-    records.push(record);
+    rawRecords.push(record);
   }
-  console.log(`   ✓ ${records.length} kayıt parse edildi`);
+  console.log(`   ✓ ${rawRecords.length} kayıt hazırlandı`);
 
   // MongoDB bağlantısı
-  console.log("\n4️⃣ MongoDB'ye bağlanılıyor...");
+  console.log("\n5️⃣ MongoDB'ye bağlanılıyor...");
   const client = new MongoClient(MONGODB_URI);
-  await client.connect();
-  console.log("   ✓ MongoDB bağlantısı başarılı");
+  try {
+    await client.connect();
+    console.log("   ✓ MongoDB bağlantısı başarılı");
 
-  const db = client.db();
-  const collection = db.collection("surveyresponses");
+    const db = client.db("digital_obesity");
+    const collection = db.collection("survey_responses");
 
-  // Mevcut verileri sil
-  const deleteResult = await collection.deleteMany({});
-  console.log(`   ✓ ${deleteResult.deletedCount} eski kayıt silindi`);
+    // Mevcut verileri sil
+    const deleteResult = await collection.deleteMany({});
+    console.log(`   ✓ ${deleteResult.deletedCount} eski kayıt silindi`);
 
-  // Yeni verileri ekle
-  console.log("\n5️⃣ Veriler işleniyor ve ekleniyor...");
-  let insertedCount = 0;
-  let skippedAttention = 0;
-  let skippedInvalid = 0;
+    // Yeni verileri ekle
+    console.log("\n6️⃣ Veriler veritabanına aktarılıyor...");
+    let insertedCount = 0;
+    let skippedAttention = 0;
+    let skippedInvalid = 0;
 
-  for (const record of records) {
-    // Dikkat kontrolü
-    let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
-    if (dikkatKontrolu === null) {
-      dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
-    }
-    if (dikkatKontrolu !== 4) {
-      skippedAttention++;
-      continue;
-    }
+    const docs = [];
 
-    // Cinsiyet
-    const cinsiyet = parseCinsiyet(record["Cinsiyet"]);
-    if (!cinsiyet.num) {
-      skippedInvalid++;
-      continue;
-    }
-
-    const doc = {
-      dikkat_kontrolu_gecti: true,
-      cinsiyet: cinsiyet.num,
-      cinsiyet_label: cinsiyet.label,
-      yas: toNumber(record["Yas"]),
-      sinif: parseSinif(record["Sinif"]),
-      gno: toNumber(record["GNO"]),
-      ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
-      createdAt: new Date(),
-    };
-
-    // Dijital Obezite - TERS KODLAMA DAHİL
-    let doTotal = 0;
-    let doValidCount = 0;
-    for (let i = 1; i <= doCount; i++) {
-      let val = parseLikert(record[`DO_${i}`]);
-      if (val === null) val = parseLikertText(record[`DO_${i}`]);
-      if (val !== null) {
-        if (DO_REVERSE_ITEMS.includes(i)) val = applyReverseCoding(val);
-        doc[`do_${i}`] = val;
-        doTotal += val;
-        doValidCount++;
+    for (const record of rawRecords) {
+      // Dikkat kontrolü
+      let dikkatKontrolu = parseLikert(record["Dikkat_Kontrolu"]);
+      if (dikkatKontrolu === null) {
+        dikkatKontrolu = parseLikertText(record["Dikkat_Kontrolu"]);
       }
-    }
-    if (doValidCount > 0) {
-      doc.total_dijital_obezite = doTotal;
-      doc.avg_dijital_obezite =
-        Math.round((doTotal / doValidCount) * 100) / 100;
-    }
 
-    // Akademik Erteleme - TERS KODLAMA DAHİL
-    let aeTotal = 0;
-    let aeValidCount = 0;
-    for (let i = 1; i <= aeCount; i++) {
-      let val = parseLikert(record[`AE_${i}`]);
-      if (val === null) val = parseLikertText(record[`AE_${i}`]);
-      if (val !== null) {
-        if (AE_REVERSE_ITEMS.includes(i)) val = applyReverseCoding(val);
-        doc[`ae_${i}`] = val;
-        aeTotal += val;
-        aeValidCount++;
+      const dikkatKontroluGecti = dikkatKontrolu === 4;
+      if (!dikkatKontroluGecti) {
+        skippedAttention++;
+        continue;
       }
-    }
-    if (aeValidCount > 0) {
-      doc.total_akademik_erteleme = aeTotal;
-      doc.avg_akademik_erteleme =
-        Math.round((aeTotal / aeValidCount) * 100) / 100;
+
+      // Cinsiyet
+      const cinsiyet = parseCinsiyet(record["Cinsiyet"]);
+      if (!cinsiyet.num) {
+        skippedInvalid++;
+        continue;
+      }
+
+      const gnoValue = toNumber(record["GNO"]);
+
+      const doc = {
+        dikkat_kontrolu_gecti: true,
+        cinsiyet: cinsiyet.num,
+        cinsiyet_label: cinsiyet.label,
+        yas: toNumber(record["Yas"]),
+        sinif: parseSinif(record["Sinif"]),
+        gno: gnoValue,
+        ekran_suresi_saat: parseEkranSuresi(record["Ekran_Suresi"]),
+        
+        // Uyku verileri
+        uyku_yatis: record["Uyku_Yatis"],
+        uyku_dalma_suresi: toNumber(record["Uyku_Dalma_Suresi"]),
+        uyku_kalkis: record["Uyku_Kalkis"],
+        uyku_suresi: toNumber(record["Uyku_Suresi"]),
+        uyku_kalitesi: parseUykuKalitesi(record["Uyku_Kalitesi"]),
+
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        importedAt: new Date(),
+        dataSource: "google_sheets_sync_script"
+      };
+
+      // GPA Gruplaması (H3 ANOVA için)
+      if (gnoValue !== null && !isNaN(gnoValue)) {
+        if (gnoValue < 2.0) {
+          doc.gno_group = "Düşük";
+          doc.gno_group_order = 1;
+        } else if (gnoValue < 3.0) {
+          doc.gno_group = "Orta";
+          doc.gno_group_order = 2;
+        } else {
+          doc.gno_group = "Yüksek";
+          doc.gno_group_order = 3;
+        }
+      }
+
+      // Dijital Obezite - STORE RAW VALUES
+      let doSumForAverage = 0;
+      let doCountForAverage = 0;
+      for (let i = 1; i <= doCount; i++) {
+        let val = parseLikert(record[`DO_${i}`]);
+        if (val === null) val = parseLikertText(record[`DO_${i}`]);
+        
+        if (val !== null) {
+          doc[`do_${i}`] = val; // Store RAW value
+          
+          // Calculate average WITH reverse coding for analysis
+          if (i !== 7) { // Skip attention check item in calculation
+            let analysisVal = val;
+            if (DO_REVERSE_ITEMS.includes(i)) analysisVal = applyReverseCoding(val);
+            doSumForAverage += analysisVal;
+            doCountForAverage++;
+          }
+        }
+      }
+      
+      if (doCountForAverage > 0) {
+        doc.total_dijital_obezite = doSumForAverage;
+        doc.do_ortalama = Math.round((doSumForAverage / doCountForAverage) * 100) / 100;
+        
+        // Dijital Obezite Düzeyi
+        const doAvg = doc.do_ortalama;
+        if (doAvg <= 2.33) {
+          doc.do_level = "Düşük";
+          doc.do_level_order = 1;
+        } else if (doAvg <= 3.66) {
+          doc.do_level = "Orta";
+          doc.do_level_order = 2;
+        } else {
+          doc.do_level = "Yüksek";
+          doc.do_level_order = 3;
+        }
+      }
+
+      // Akademik Erteleme - STORE RAW VALUES
+      let aeSumForAverage = 0;
+      let aeCountForAverage = 0;
+      for (let i = 1; i <= aeCount; i++) {
+        let val = parseLikert(record[`AE_${i}`]);
+        if (val === null) val = parseLikertText(record[`AE_${i}`]);
+        
+        if (val !== null) {
+          doc[`ae_${i}`] = val; // Store RAW value
+          
+          let analysisVal = val;
+          if (AE_REVERSE_ITEMS.includes(i)) analysisVal = applyReverseCoding(val);
+          aeSumForAverage += analysisVal;
+          aeCountForAverage++;
+        }
+      }
+      
+      if (aeCountForAverage > 0) {
+        doc.total_akademik_erteleme = aeSumForAverage;
+        doc.ae_ortalama = Math.round((aeSumForAverage / aeCountForAverage) * 100) / 100;
+      }
+
+      docs.push(doc);
     }
 
-    // Uyku
-    if (record["Uyku_Suresi"])
-      doc.uyku_suresi = toNumber(record["Uyku_Suresi"]);
-    if (record["Uyku_Kalitesi"])
-      doc.uyku_kalitesi = parseUykuKalitesi(record["Uyku_Kalitesi"]);
+    if (docs.length > 0) {
+      const insertResult = await collection.insertMany(docs);
+      insertedCount = insertResult.insertedCount;
+    }
 
-    await collection.insertOne(doc);
-    insertedCount++;
+    const finalCount = await collection.countDocuments();
+
+    console.log("\n" + "=".repeat(50));
+    console.log("✅ SENKRONIZASYON TAMAMLANDI!");
+    console.log("=".repeat(50));
+    console.log(`📊 Google Sheets'ten okunan: ${rawRecords.length}`);
+    console.log(`✓ MongoDB'ye eklenen: ${insertedCount}`);
+    console.log(`⚠ Dikkat kontrolü başarısız: ${skippedAttention}`);
+    console.log(`⚠ Geçersiz veri: ${skippedInvalid}`);
+    console.log(`📁 Toplam kayıt (DB): ${finalCount}`);
+    console.log("=".repeat(50));
+
+  } finally {
+    await client.close();
   }
-
-  const totalCount = await collection.countDocuments();
-
-  // Bağlantıyı kapat
-  await client.close();
-
-  console.log("\n" + "=".repeat(50));
-  console.log("✅ SENKRONIZASYON TAMAMLANDI!");
-  console.log("=".repeat(50));
-  console.log(`📊 Google Sheets'ten okunan: ${records.length}`);
-  console.log(`✓ MongoDB'ye eklenen: ${insertedCount}`);
-  console.log(`⚠ Dikkat kontrolü başarısız: ${skippedAttention}`);
-  console.log(`⚠ Geçersiz veri: ${skippedInvalid}`);
-  console.log(`📁 Toplam kayıt (DB): ${totalCount}`);
-  console.log("=".repeat(50));
 }
 
 // Çalıştır

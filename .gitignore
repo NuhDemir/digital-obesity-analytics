@@ -22,7 +22,7 @@ lib-cov
 # Coverage directory used by tools like istanbul
 coverage
 *.lcov
-
+./scripts
 # nyc test coverage
 .nyc_output
 
@@ -137,3 +137,7 @@ dist
 
 # Local Netlify folder
 .netlify
+
+# Local scripts
+scripts/
+
