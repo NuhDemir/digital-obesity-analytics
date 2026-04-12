@@ -42,6 +42,7 @@ export async function connectDB() {
 
     // CRITICAL SETTINGS for Serverless:
     connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
+      dbName: "digital_obesity",
       bufferCommands: false, // FAIL FAST - Don't buffer on timeout
       serverSelectionTimeoutMS: 5000, // 5s timeout instead of default 30s
       socketTimeoutMS: 10000, // 10s socket timeout

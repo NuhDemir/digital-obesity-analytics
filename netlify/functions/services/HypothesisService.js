@@ -576,8 +576,8 @@ export class HypothesisService {
     );
 
     // Separate by gender
-    const females = validData.filter((d) => d.cinsiyet === "Kadın");
-    const males = validData.filter((d) => d.cinsiyet === "Erkek");
+    const females = validData.filter((d) => d.cinsiyet === 1);
+    const males = validData.filter((d) => d.cinsiyet === 2);
 
     // Correlation for each group
     const femaleX = females.map((d) => d.total_dijital_obezite);
