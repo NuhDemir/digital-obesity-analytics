@@ -1,5 +1,4 @@
-import { connectDB } from "../utils/db.js";
-import SurveyResponse from "../utils/SurveyResponse.js"; // We need to make sure this model exists and points to the right collection
+import { getSurveyResponses } from "../utils/surveyStore.js";
 import { processSurveyData } from "./DataProcessor.js";
 
 // Simple statistics helpers
@@ -48,9 +47,8 @@ const fTestPValue = (fValue, df1, df2) => {
 
 export class HypothesisService {
   static async getAllData() {
-    await connectDB();
-    // Fetch all data, lean() for performance
-    const rawData = await SurveyResponse.find({}).lean();
+    // Google Sheets (anonim, bellekte önbellekli)
+    const rawData = await getSurveyResponses();
     return processSurveyData(rawData);
   }
 

@@ -1,9 +1,9 @@
 /**
  * Netlify Serverless Function: health
- * GET /.netlify/functions/health - Sağlık kontrolü
+ * GET /.netlify/functions/health - Sağlık kontrolü (veri kaynağı: Google Sheets)
  */
 
-import { connectDB } from "./utils/db.js";
+import { getSurveySnapshot } from "./utils/surveyStore.js";
 import {
   successResponse,
   errorResponse,
@@ -11,30 +11,23 @@ import {
 } from "./utils/response.js";
 
 export const handler = async (event) => {
-  // CORS preflight
-  if (event.httpMethod === "OPTIONS") {
-    return handleOptions();
-  }
-
-  if (event.httpMethod !== "GET") {
-    return errorResponse("Method not allowed", 405);
-  }
+  if (event.httpMethod === "OPTIONS") return handleOptions();
+  if (event.httpMethod !== "GET") return errorResponse("Method not allowed", 405);
 
   try {
-    await connectDB();
-
+    const snap = await getSurveySnapshot();
     return successResponse({
       status: "ok",
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || "production",
-      database: "connected",
+      dataSource: snap.source,
+      records: snap.data.length,
     });
   } catch (error) {
     return successResponse(
       {
         status: "error",
         timestamp: new Date().toISOString(),
-        database: "disconnected",
         error: error.message,
       },
       503

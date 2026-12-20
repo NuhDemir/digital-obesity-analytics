@@ -11,11 +11,8 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["mongoose"]
-
-# sync-sheets fonksiyonu için extended timeout (26 saniye max for free tier)
-[functions."sync-sheets"]
-  timeout = 26
+  # Google Sheets erişilemezse kullanılan anonim yedek veri
+  included_files = ["public/assets/data.csv"]
 
 # API yönlendirmeleri
 [[redirects]]

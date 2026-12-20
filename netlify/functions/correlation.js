@@ -3,8 +3,7 @@
  * GET /.netlify/functions/correlation - Dijital Obezite ve Akademik Erteleme korelasyonu için veri
  */
 
-import { connectDB } from "./utils/db.js";
-import SurveyResponse from "./utils/SurveyResponse.js";
+import { getSurveyResponses } from "./utils/surveyStore.js";
 import {
   successResponse,
   errorResponse,
@@ -22,24 +21,21 @@ export const handler = async (event) => {
   }
 
   try {
-    await connectDB();
-
-    const data = await SurveyResponse.find(
-      {
-        total_dijital_obezite: { $ne: null },
-        total_akademik_erteleme: { $ne: null },
-      },
-      {
-        total_dijital_obezite: 1,
-        total_akademik_erteleme: 1,
-        cinsiyet_label: 1,
-        ekran_suresi_saat: 1,
-        yas: 1,
-        sinif: 1,
-        gno: 1,
-        _id: 0,
-      }
-    ).lean();
+    const rows = await getSurveyResponses();
+    const data = rows
+      .filter(
+        (r) =>
+          r.total_dijital_obezite != null && r.total_akademik_erteleme != null
+      )
+      .map((r) => ({
+        total_dijital_obezite: r.total_dijital_obezite,
+        total_akademik_erteleme: r.total_akademik_erteleme,
+        cinsiyet_label: r.cinsiyet_label,
+        ekran_suresi_saat: r.ekran_suresi_saat,
+        yas: r.yas,
+        sinif: r.sinif,
+        gno: r.gno,
+      }));
 
     // Pearson korelasyon katsayısını hesapla
     const n = data.length;

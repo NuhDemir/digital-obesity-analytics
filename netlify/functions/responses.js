@@ -3,8 +3,7 @@
  * GET /.netlify/functions/responses - Tüm anket yanıtlarını getir
  */
 
-import { connectDB } from "./utils/db.js";
-import SurveyResponse from "./utils/SurveyResponse.js";
+import { getSurveyResponses } from "./utils/surveyStore.js";
 import {
   successResponse,
   errorResponse,
@@ -95,9 +94,7 @@ export const handler = async (event) => {
   }
 
   try {
-    await connectDB();
-
-    const responses = await SurveyResponse.find({}).lean();
+    const responses = await getSurveyResponses();
 
     // Hesaplanan alanları ekle
     const enrichedResponses = responses.map(enrichDataWithCalculatedFields);

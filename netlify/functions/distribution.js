@@ -3,8 +3,8 @@
  * GET /.netlify/functions/distribution?field=cinsiyet_label - Belirli bir alanın dağılımını getir
  */
 
-import { connectDB } from "./utils/db.js";
-import SurveyResponse from "./utils/SurveyResponse.js";
+import { getSurveyResponses } from "./utils/surveyStore.js";
+import { countBy } from "./utils/aggregate.js";
 import {
   successResponse,
   errorResponse,
@@ -49,24 +49,8 @@ export const handler = async (event) => {
       );
     }
 
-    await connectDB();
-
-    const distribution = await SurveyResponse.aggregate([
-      {
-        $group: {
-          _id: `$${field}`,
-          count: { $sum: 1 },
-        },
-      },
-      { $sort: { _id: 1 } },
-      {
-        $project: {
-          value: "$_id",
-          count: 1,
-          _id: 0,
-        },
-      },
-    ]);
+    const rows = await getSurveyResponses();
+    const distribution = countBy(rows, field, "value");
 
     return successResponse({
       field,

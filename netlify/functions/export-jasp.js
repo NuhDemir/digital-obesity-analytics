@@ -36,8 +36,7 @@
  *   GET /.netlify/functions/export-jasp?format=json
  */
 
-import { connectDB } from "./utils/db.js";
-import SurveyResponse from "./utils/SurveyResponse.js";
+import { getSurveyResponses } from "./utils/surveyStore.js";
 
 // ============================================================================
 // CONFIGURATION
@@ -422,13 +421,8 @@ export const handler = async (event) => {
     console.log("   - Gruplama değişkenleri hesaplanacak (H3)");
     console.log("   - DO_7 (dikkat kontrolü) hariç tutulacak");
 
-    // MongoDB'ye bağlan
-    await connectDB();
-
-    // Tüm verileri çek (sadece gerekli alanları seç)
-    const responses = await SurveyResponse.find({})
-      .select("-__v -updatedAt")
-      .lean();
+    // Google Sheets'ten anonim verileri çek
+    const responses = await getSurveyResponses();
 
     console.log(`   ✓ ${responses.length} kayıt bulundu`);
 

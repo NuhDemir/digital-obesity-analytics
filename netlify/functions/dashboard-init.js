@@ -17,8 +17,7 @@
  * Frontend calls this ONCE on app init, caches result in localStorage
  */
 
-import connectDB from "./utils/db.js";
-import SurveyResponse from "./utils/SurveyResponse.js";
+import { getSurveySnapshot } from "./utils/surveyStore.js";
 import { headers } from "./utils/response.js";
 import { StatisticsService } from "./services/StatisticsService.js";
 import { HypothesisService } from "./services/HypothesisService.js";
@@ -32,9 +31,9 @@ export const handler = async (event, context) => {
   try {
     console.log("[DASHBOARD-INIT] 🚀 Starting aggregated data fetch...");
 
-    // CRITICAL: Single DB connection for ALL queries
-    await connectDB();
-    console.log("[DASHBOARD-INIT] ✓ DB connection established");
+    // Google Sheets verisini bir kez çek (sonraki çağrılar önbellekten)
+    const snapshot = await getSurveySnapshot();
+    console.log(`[DASHBOARD-INIT] ✓ ${snapshot.data.length} kayıt (${snapshot.source})`);
 
     // PARALLEL FETCH: All data in one go
     const [
@@ -48,7 +47,7 @@ export const handler = async (event, context) => {
       h6Data,
     ] = await Promise.all([
       // Responses (single query, reused below)
-      SurveyResponse.find({}).lean(),
+      Promise.resolve(snapshot.data),
 
       // General Stats
       StatisticsService.getGeneralStats(),
@@ -84,7 +83,9 @@ export const handler = async (event, context) => {
         meta: {
           timestamp: new Date().toISOString(),
           duration: `${duration}ms`,
-          version: "1.0.0",
+          version: "2.0.0",
+          dataSource: snapshot.source,
+          dataFetchedAt: new Date(snapshot.fetchedAt).toISOString(),
         },
         data: {
           responses: {

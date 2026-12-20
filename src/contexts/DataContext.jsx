@@ -33,7 +33,7 @@ const STORAGE_KEYS = {
   VERSION: "app_version",
 };
 
-const CURRENT_VERSION = "2.0.0"; // Breaking change: Single fetch architecture
+const CURRENT_VERSION = "2.1.0"; // Breaking change: Single fetch architecture
 const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
 export function DataProvider({ children }) {
