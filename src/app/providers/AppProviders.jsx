@@ -1,14 +1,7 @@
 import React from "react";
-import { DataProvider } from "@/contexts/DataContext";
+import { StudyProvider } from "@/features/study";
 
-/**
- * App Providers
- * Wraps app with context providers
- *
- * DataProvider: Global state with LocalStorage caching
- */
+/** Uygulama genelindeki sağlayıcılar tek yerde toplanır. */
 export function AppProviders({ children }) {
-  return <DataProvider>{children}</DataProvider>;
+  return <StudyProvider>{children}</StudyProvider>;
 }
-
-export default AppProviders;

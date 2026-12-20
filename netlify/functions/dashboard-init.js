@@ -32,7 +32,8 @@ export const handler = async (event, context) => {
     console.log("[DASHBOARD-INIT] 🚀 Starting aggregated data fetch...");
 
     // Google Sheets verisini bir kez çek (sonraki çağrılar önbellekten)
-    const snapshot = await getSurveySnapshot();
+    const force = event?.queryStringParameters?.fresh === "1";
+    const snapshot = await getSurveySnapshot({ force });
     console.log(`[DASHBOARD-INIT] ✓ ${snapshot.data.length} kayıt (${snapshot.source})`);
 
     // PARALLEL FETCH: All data in one go

@@ -1,0 +1,98 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--t1);
+  border-radius: var(--r);
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color var(--dur-m) var(--ease-out), border-color var(--dur-m);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-m) var(--ease-out);
+}
+.btn--solid {
+  background: var(--t1);
+  color: var(--bg);
+}
+.btn--solid::before {
+  background: var(--accent);
+}
+.btn--line {
+  background: transparent;
+  color: var(--t1);
+  border-color: var(--line-strong);
+}
+.btn--line::before {
+  background: var(--t1);
+}
+.btn--lg {
+  min-height: 52px;
+  min-width: 13.5rem;
+  padding: 0 1.1rem;
+  font-size: var(--step-0);
+}
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: progress;
+}
+@media (hover: hover) {
+  .btn:hover::before {
+    transform: scaleY(1);
+  }
+  .btn--solid:hover {
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .btn--line:hover {
+    color: var(--bg);
+  }
+  .btn:hover .icon {
+    transform: translateX(3px);
+  }
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size var(--dur-m) var(--ease-out);
+}
+@media (hover: hover) {
+  .link:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  .link:hover .icon {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn::before {
+    transition: none;
+  }
+}

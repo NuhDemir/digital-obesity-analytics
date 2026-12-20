@@ -1,0 +1,111 @@
+.cold__card {
+  padding: clamp(1.25rem, 0.9rem + 1.8vw, 2.4rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.cold__quote {
+  margin-top: 0.9rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.likert {
+  position: relative;
+  margin-top: var(--space-m);
+  padding-top: 3.2rem;
+}
+.likert__track {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+}
+.likert__track span {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 0.3rem;
+  text-align: center;
+}
+.likert__track span + span {
+  border-left: 1px solid var(--line);
+}
+.likert__track b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.likert__track small {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--t3);
+}
+.likert__pin {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.likert__pin b {
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.likert__pin i {
+  width: 1px;
+  height: 60px;
+  background: var(--ink);
+}
+.js .likert__pin {
+  transition: left 1600ms var(--ease-drama);
+}
+.cold__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--space-m);
+  border-top: 1px solid var(--line-strong);
+}
+.cold__facts > div {
+  padding: 1rem 1rem 0 0;
+}
+.cold__facts > div + div {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+.cold__facts .num {
+  font-size: var(--step-3);
+}
+.cold__facts p {
+  margin-top: 0.5rem;
+  font-size: var(--step--1);
+  color: var(--t2);
+}
+@media (max-width: 700px) {
+  .cold__facts {
+    grid-template-columns: 1fr;
+  }
+  .cold__facts > div,
+  .cold__facts > div + div {
+    padding: 1rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .likert__track small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .likert__pin {
+    transition: none;
+  }
+}

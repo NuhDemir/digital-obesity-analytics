@@ -1,0 +1,56 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:820px;background:#eeebe3;color:#121a14;font-family:"Inter Tight",sans-serif;padding:64px 72px}
+.top{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #121a14;padding-bottom:20px}
+h1{font-size:56px;font-weight:500;letter-spacing:-.04em;line-height:1}
+h1 em{font-family:Newsreader;font-style:italic;font-weight:400;color:#2f4a35}
+.mono{font-family:"IBM Plex Mono";font-size:14px;color:#4b554d}
+.lanes{display:grid;grid-template-columns:1fr 60px 1.25fr 60px 1.55fr;margin-top:44px;align-items:stretch}
+.lane{border:1px solid #121a14;border-radius:4px;padding:22px;background:#f6f4ee;display:flex;flex-direction:column;gap:14px}
+.lane.dark{background:#121c16;color:#eeebe3;border-color:#121c16}
+.lane.dark .mono{color:#a8b4a8}
+.lane h2{font-size:24px;font-weight:500;letter-spacing:-.03em}
+.box{border:1px solid rgba(18,26,20,.22);border-radius:4px;padding:12px 14px;font-size:15px;line-height:1.35}
+.dark .box{border-color:rgba(238,235,227,.22)}
+.box b{font-weight:600;display:block;font-size:16px;margin-bottom:3px}
+.box .mono{font-size:12.5px}
+.arrow{display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono";font-size:28px;color:#2f4a35}
+.pii{background:#cfe6da;border-color:#2f4a35}
+.warn{background:#e6e2d6}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot{margin-top:34px;display:flex;gap:40px;border-top:1px solid rgba(18,26,20,.2);padding-top:18px}
+.tag{display:inline-block;font-family:"IBM Plex Mono";font-size:11px;padding:2px 6px;border:1px solid currentColor;border-radius:2px;margin-left:6px;vertical-align:2px}
+</style></head><body>
+<div class="top"><h1>Mimari: <em>veri nereden geliyor?</em></h1><div class="mono">(07) Mimari diyagram · dijital obezite anket sitesi</div></div>
+<div class="lanes">
+ <div class="lane">
+  <div class="mono">01 · Kaynak</div><h2>Google Sheets</h2>
+  <div class="box"><b>Anket yanıtları</b>Google Forms → Sheets<br><span class="mono">CSV export (gid)</span></div>
+  <div class="box warn"><b>Yedek veri</b><span class="mono">public/assets/data.csv</span><br>JASP formatı, Sheets erişilemezse</div>
+  <div class="box"><b>Kişisel alanlar</b>Ad Soyad · Zaman damgası · Onay<br><span class="mono">tarayıcıya hiç gitmez</span></div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="lane">
+  <div class="mono">02 · Sunucu</div><h2>Netlify Functions</h2>
+  <div class="box"><b>surveyStore.js</b>CSV çek · 5 dk bellek önbelleği<br><span class="mono">?fresh=1 önbelleği atlar</span></div>
+  <div class="box pii"><b>sheetParser.js <span class="tag">KVKK</span></b>Kişisel sütunlar silinir, kimlikler sıra numarasına çevrilir</div>
+  <div class="box"><b>dashboard-init</b><span class="mono">{ responses, hypotheses, generalStats, meta }</span></div>
+  <div class="box"><b>Yerelde</b>Vite eklentisi aynı fonksiyonları <span class="mono">/.netlify/functions/*</span> altında çalıştırır</div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="lane dark">
+  <div class="mono">03 · İstemci</div><h2>React 18 + Vite · feature-based</h2>
+  <div class="box"><b>features/study</b>studyApi → studyCache (6 sa) → <span class="mono">computeStudy()</span> → StudyProvider</div>
+  <div class="feat">
+   <div class="box"><b>features/home</b>11 bölümlük hikâye: Hero → Kapanış</div>
+   <div class="box"><b>features/hypotheses</b>config · chart registry · /hipotez/:id</div>
+   <div class="box"><b>features/layout</b>Shell · header · menü · footer</div>
+   <div class="box"><b>shared</b>ui · hooks · lib/stats · config/chapters</div>
+  </div>
+  <div class="box"><b>Recharts ayrı paket</b><span class="mono">charts/registry</span> yalnızca grafik gerektiğinde yüklenir</div>
+ </div>
+</div>
+<div class="foot mono"><span>n = 243 öğrenci</span><span>Kişisel veri: yalnızca sunucuda, anonimleştirilip atılır</span><span>Netlify · Vite 5 · React 18 · Recharts</span></div>
+</body></html>

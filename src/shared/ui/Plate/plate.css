@@ -1,0 +1,37 @@
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2.4rem 1rem 1rem;
+  background: var(--paper-2);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.theme-forest .plate {
+  background: #e3dfd2;
+}
+.plate img {
+  width: 100%;
+  height: auto;
+}
+.plate__tag {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #36423a;
+}
+.figcap {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--t3);
+}
+.figcap span:last-child {
+  text-align: right;
+}

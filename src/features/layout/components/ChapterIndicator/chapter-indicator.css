@@ -1,0 +1,52 @@
+.chapter {
+  position: fixed;
+  left: var(--gutter);
+  top: calc(var(--header-h) + 10px);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.7rem;
+  background: rgb(238 235 227 / 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(18 26 20 / 0.12);
+  border-radius: var(--r);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #36423a;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity var(--dur-m) var(--ease-out), transform var(--dur-m) var(--ease-out), top var(--dur-m) var(--ease-out);
+  pointer-events: none;
+}
+.chapter[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.chapter__bar {
+  position: relative;
+  width: 64px;
+  height: 2px;
+  background: rgb(18 26 20 / 0.15);
+}
+.chapter__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--forest-2);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-m) var(--ease-out);
+}
+.chapter b {
+  font-weight: 500;
+  color: #121a14;
+}
+@media (max-width: 760px) {
+  .chapter {
+    display: none;
+  }
+}
+
+/* Üst bar gizlenince gösterge yukarı yanaşır */
+.site-header[data-hidden="true"] ~ .chapter {
+  top: 12px;
+}

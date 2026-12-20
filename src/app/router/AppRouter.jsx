@@ -1,30 +1,37 @@
 import React, { Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { LoadingSpinner } from "@/components/ui";
-import { routes } from "./routes.config";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { Shell } from "@/features/layout";
+import { HomePage, HypothesisPage, LEGACY_REDIRECTS } from "./routes";
 
-/**
- * App Router
- * Central routing configuration with lazy loading
- */
-export function AppRouter() {
+function RouteFallback() {
   return (
-    <BrowserRouter>
-      <Suspense
-        fallback={
-          <div className="min-h-screen gradient-forest flex items-center justify-center">
-            <LoadingSpinner size="lg" />
-          </div>
-        }
-      >
-        <Routes>
-          {routes.map(({ path, element: Component }) => (
-            <Route key={path} path={path} element={<Component />} />
-          ))}
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <div className="wrap" style={{ minHeight: "100svh", paddingTop: "calc(var(--header-h) + 4rem)" }}>
+      <p className="muted">Yükleniyor…</p>
+    </div>
   );
 }
 
-export default AppRouter;
+function LegacyHypothesis() {
+  const { id } = useParams();
+  return <Navigate to={`/hipotez/${id}`} replace />;
+}
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Shell>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/hipotez/:id" element={<HypothesisPage />} />
+            <Route path="/hypotheses/:id" element={<LegacyHypothesis />} />
+            {LEGACY_REDIRECTS.map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </Shell>
+    </BrowserRouter>
+  );
+}

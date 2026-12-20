@@ -1,0 +1,88 @@
+.diet__aside {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+.diet {
+  border-top: 1px solid var(--line-strong);
+}
+.diet details {
+  border-bottom: 1px solid var(--line);
+}
+.diet summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 3rem 1fr 44px;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 76px;
+  cursor: pointer;
+}
+.diet summary::-webkit-details-marker {
+  display: none;
+}
+.diet__n {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--t4);
+}
+.diet summary h3 {
+  font-size: var(--step-2);
+  letter-spacing: -0.04em;
+}
+.diet__plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition: transform var(--dur-m) var(--ease-out), background-color var(--dur-s), color var(--dur-s);
+}
+.diet details[open] .diet__plus {
+  transform: rotate(45deg);
+  background: var(--t1);
+  color: var(--bg);
+}
+@media (hover: hover) {
+  .diet summary:hover .diet__plus {
+    border-color: var(--t1);
+  }
+}
+.diet__body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gutter);
+  padding: 0 0 1.6rem 3.75rem;
+  color: var(--t2);
+}
+.diet details[open] .diet__body {
+  animation: diet-open var(--dur-m) var(--ease-out);
+}
+@keyframes diet-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.diet__link {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--forest-2);
+  font-size: var(--step--1);
+}
+.diet__note {
+  margin-top: var(--space-s);
+}
+@media (max-width: 800px) {
+  .diet__body {
+    grid-template-columns: 1fr;
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diet details[open] .diet__body {
+    animation: none;
+  }
+}

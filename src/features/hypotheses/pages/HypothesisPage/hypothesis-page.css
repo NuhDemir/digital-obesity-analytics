@@ -1,0 +1,115 @@
+.hhero {
+  padding-top: calc(var(--header-h) + var(--space-m));
+  padding-bottom: var(--space-l);
+}
+.hhero__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+.hhero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: var(--space-l);
+  align-items: end;
+  margin-top: var(--space-l);
+}
+.hhero__title {
+  font-size: var(--step-4);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.hhero__aside {
+  display: grid;
+  gap: var(--space-s);
+  justify-items: start;
+}
+.hcompare__head {
+  margin-bottom: var(--space-m);
+}
+.hcompare__num {
+  font-size: var(--step-4);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.hcompare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  align-items: start;
+}
+.hcompare > * {
+  min-width: 0;
+}
+.hcompare .plate {
+  min-height: 440px;
+}
+.hcompare__card {
+  position: relative;
+  min-height: 440px;
+  display: grid;
+  align-items: center;
+  padding: 2.4rem 1rem 1rem;
+  border-radius: var(--r);
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.hlimit {
+  align-self: end;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  display: grid;
+  gap: 0.5rem;
+  color: var(--t2);
+  font-size: var(--step--1);
+}
+.hpager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line-strong);
+}
+.hpager a {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem 1.25rem 1.25rem 0;
+}
+.hpager a:last-child {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line);
+  text-align: right;
+  justify-items: end;
+}
+.hpager__t {
+  font-size: var(--step-1);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  max-width: 36ch;
+}
+@media (hover: hover) {
+  .hpager a:hover .hpager__t {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+}
+@media (max-width: 900px) {
+  .hhero__grid,
+  .hcompare,
+  .hpager {
+    grid-template-columns: 1fr;
+  }
+  .hcompare .plate,
+  .hcompare__card {
+    min-height: 0;
+  }
+  .hpager a:last-child {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+  }
+}

@@ -1,0 +1,29 @@
+.split .w {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.1em;
+  vertical-align: top;
+  padding-block: 0.04em 0.16em;
+  margin-block: -0.04em -0.16em;
+}
+.split .w > span {
+  display: inline-block;
+}
+.js .split.is-armed .w > span {
+  transform: translateY(108%);
+}
+.js .split.is-in .w > span {
+  transform: none;
+  transition: transform 1000ms var(--ease-out);
+  transition-delay: calc(var(--i) * 45ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .split.is-armed .w > span {
+    transform: none;
+    opacity: 0;
+  }
+  .js .split.is-in .w > span {
+    opacity: 1;
+    transition: opacity 300ms linear;
+  }
+}

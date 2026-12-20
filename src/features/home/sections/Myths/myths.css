@@ -1,0 +1,63 @@
+.myths__title {
+  max-width: 18ch;
+  margin-bottom: var(--space-l);
+}
+.myths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
+}
+.myth {
+  display: grid;
+  gap: var(--space-s);
+  align-content: start;
+  padding: 1.4rem 1.5rem 2rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.myth:nth-child(even) {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+.myth__claim {
+  position: relative;
+  justify-self: start;
+  font-size: var(--step-2);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  color: var(--t3);
+}
+.myth__claim::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  height: 2px;
+  background: var(--t1);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 900ms var(--ease-drama) 300ms;
+}
+.myth.is-in .myth__claim::after,
+html:not(.js) .myth__claim::after {
+  transform: scaleX(1);
+}
+.myth__fact {
+  font-size: var(--step-1);
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+@media (max-width: 800px) {
+  .myths {
+    grid-template-columns: 1fr;
+  }
+  .myth:nth-child(even) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .myth__claim::after {
+    transition: none;
+  }
+}

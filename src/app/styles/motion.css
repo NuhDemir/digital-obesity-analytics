@@ -1,0 +1,55 @@
+/* Kaydırınca beliren öğeler — .js kapısı, betik çalışmazsa içerik görünür kalsın diye */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--dur-l) var(--ease-out), transform var(--dur-l) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Görseller için alttan açılan maske */
+.js .reveal-mask {
+  clip-path: inset(14% 0 0 0);
+  opacity: 0;
+  transition: clip-path 1100ms var(--ease-drama), opacity 600ms var(--ease-out);
+}
+.js .reveal-mask.is-in {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+/* Sayfa geçişi (View Transitions) */
+::view-transition-old(root) {
+  animation: vt-out 320ms var(--ease-drama) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 480ms var(--ease-out) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    transform: none;
+    transition: opacity 250ms linear;
+  }
+  .js .reveal-mask {
+    clip-path: none;
+    transition: opacity 250ms linear;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

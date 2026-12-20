@@ -1,0 +1,68 @@
+.method__aside {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  display: grid;
+  gap: var(--space-m);
+}
+.method__label {
+  margin-bottom: 0.6rem;
+}
+.method__steps {
+  position: relative;
+}
+.method__steps ol {
+  display: grid;
+  gap: var(--space-l);
+  padding-left: 3.4rem;
+}
+.method__rail {
+  position: absolute;
+  left: 1rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.method__rail i {
+  position: absolute;
+  inset: 0;
+  background: var(--forest-2);
+  transform-origin: 0 0;
+  transform: scaleY(var(--p, 0));
+}
+.mstep {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+.mstep__dot {
+  position: absolute;
+  left: -3.4rem;
+  top: -0.2rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--t3);
+  transition: background-color var(--dur-m), color var(--dur-m), border-color var(--dur-m);
+}
+.mstep.is-in .mstep__dot {
+  background: var(--forest-2);
+  border-color: var(--forest-2);
+  color: var(--paper);
+}
+.mstep h3 {
+  font-size: var(--step-3);
+  letter-spacing: -0.045em;
+}
+@media (max-width: 900px) {
+  .method__aside {
+    position: static;
+  }
+}

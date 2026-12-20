@@ -1,0 +1,81 @@
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+/* İtalik vurgu her zaman serif: grotesk başlık + ince serif italik */
+em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.title {
+  font-size: var(--step-4);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.title em {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  color: var(--t3);
+}
+.theme-forest .title em {
+  color: var(--mint);
+}
+.title--md {
+  font-size: var(--step-3);
+}
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  color: var(--t2);
+  max-width: 46ch;
+}
+.lede strong {
+  color: var(--t1);
+  font-weight: 500;
+}
+.prose {
+  max-width: 62ch;
+  color: var(--t2);
+}
+.prose p + p {
+  margin-top: 1em;
+}
+.prose strong {
+  color: var(--t1);
+  font-weight: 600;
+}
+.muted {
+  color: var(--t3);
+}
+.small {
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0;
+}
+.num {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+mark {
+  background: linear-gradient(transparent 58%, var(--hl) 58%);
+  color: inherit;
+}

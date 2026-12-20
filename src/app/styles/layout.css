@@ -1,0 +1,39 @@
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+.sec {
+  position: relative;
+  padding-block: var(--space-xl);
+}
+.sec--tight {
+  padding-block: var(--space-l);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--space-m);
+}
+.c-12 { grid-column: 1 / -1; }
+.c-8 { grid-column-end: span 8; }
+.c-7 { grid-column-end: span 7; }
+.c-6 { grid-column-end: span 6; }
+.c-5 { grid-column-end: span 5; }
+.c-4 { grid-column-end: span 4; }
+.s-7 { grid-column-start: 7; }
+.s-8 { grid-column-start: 8; }
+.s-9 { grid-column-start: 9; }
+.self-end { align-self: end; }
+.stack-s > * + * { margin-top: var(--space-s); }
+.stack-m > * + * { margin-top: var(--space-m); }
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 900px) {
+  .grid > [class*="c-"] {
+    grid-column: 1 / -1;
+  }
+}

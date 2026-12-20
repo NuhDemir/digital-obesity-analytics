@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Tasarım token'ları
+   Palet projedeki kil görsellerinden ölçüldü: orman #2f4a35 · adaçayı #6f8a70
+   haki #a8a890 · tozlu mavi #6f88a2 · kâğıt #eeebe3 · mürekkep #121a14
+   ========================================================================== */
+:root {
+  --font-sans: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --paper: #eeebe3;
+  --paper-2: #e6e2d6;
+  --paper-3: #f6f4ee;
+  --ink: #121a14;
+  --forest-2: #2f4a35;
+  --forest-deep: #121c16;
+  --sage: #6f8a70;
+  --khaki: #a8a890;
+  --blue: #6f88a2;
+  --mint: #cfe6da;
+
+  /* Bağlama göre değişen anlamsal token'lar */
+  --bg: var(--paper);
+  --surface: var(--paper-3);
+  --surface-2: var(--paper-2);
+  --t1: #121a14;
+  --t2: #36423a;
+  --t3: #5b665e;
+  --t4: #7d867e;
+  --line: rgb(18 26 20 / 0.14);
+  --line-strong: rgb(18 26 20 / 0.42);
+  --accent: var(--forest-2);
+  --on-accent: var(--paper);
+  --hl: #d9e4c4;
+
+  /* Akışkan tip ölçeği */
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.18vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.06rem + 0.45vw, 1.4rem);
+  --step-2: clamp(1.45rem, 1.22rem + 1vw, 2.05rem);
+  --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 3.2rem);
+  --step-4: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --step-hero: clamp(2.9rem, 1.2rem + 7.4vw, 8.6rem);
+
+  /* Boşluk */
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+  --space-s: clamp(0.85rem, 0.75rem + 0.5vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+  --space-l: clamp(3rem, 2rem + 4vw, 6rem);
+  --space-xl: clamp(5rem, 3rem + 7vw, 9rem);
+  --max: 1400px;
+  --header-h: 64px;
+  --r: 4px;
+
+  /* Hareket */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drama: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-s: 200ms;
+  --dur-m: 400ms;
+  --dur-l: 750ms;
+}
+
+/* Koyu orman bölümleri */
+.theme-forest {
+  --bg: var(--forest-deep);
+  --surface: #18251d;
+  --surface-2: #1e2e24;
+  --t1: #ecefe6;
+  --t2: #c7d0c4;
+  --t3: #a3afa3;
+  --t4: #83907f;
+  --line: rgb(236 239 230 / 0.13);
+  --line-strong: rgb(236 239 230 / 0.4);
+  --accent: var(--mint);
+  --on-accent: var(--forest-deep);
+  --hl: rgb(207 230 218 / 0.2);
+  background: var(--bg);
+  color: var(--t1);
+}
+/* Açık kâğıt bölümleri */
+.theme-paper {
+  --bg: var(--paper-3);
+  background: var(--bg);
+}
